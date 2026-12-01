@@ -14,3 +14,7 @@
 @media print{.bw-generate-progress{display:none!important}}
 
 .bw-food-only-hidden{display:none!important}
+
+.bw-generate-error{padding:10px 12px;border:1px solid #b42318;border-radius:8px;background:#fff2f0;color:#8b1e16}
+#receipt [aria-invalid="true"]{outline:2px solid #b42318;outline-offset:2px}
+@media print{.bw-generate-error{display:none!important}}

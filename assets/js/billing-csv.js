@@ -68,7 +68,7 @@ function create(config,API){
   const credential=access(),authorization=actor(token);
   if(p==='/me')return{user:await authorization,server_now:now()};
   if(p==='/admin/users'||p.startsWith('/admin/users/')){const a=await authorization;admin(a);if(method==='GET')return{items:(await file('data/billing-users.csv',credential)).rows.map(pub)};return saveUser(a,p.split('/')[3],data,credential)}
-  const needsFood=p==='/menu'||(method!=='GET'&&data.kind!=='beverage'&&(p==='/bills'||/^\/bills\/[^/]+(?:\/generate)?$/.test(p)));
+  const needsFood=p==='/menu'||(method!=='GET'&&data.kind!=='beverage'&&data.lines?.length&&(p==='/bills'||/^\/bills\/[^/]+(?:\/generate)?$/.test(p)));
   const [a,foods,firstFile]=await Promise.all([
    authorization,needsFood?food(credential):[],credential?file(path,credential):null
   ]);

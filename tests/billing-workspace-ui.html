@@ -1,6 +1,6 @@
 <!doctype html><body><script>
 (async()=>{
-const assert=(v,m)=>{if(!v)throw Error(m)},sleep=ms=>new Promise(r=>setTimeout(r,ms)),wait=async(fn,label)=>{for(let i=0;i<800;i++){if(fn())return;await sleep(25)}throw Error('Wait timeout: '+label)};const run=Date.now();
+const assert=(v,m)=>{if(!v)throw Error(m)},sleep=ms=>new Promise(r=>setTimeout(r,ms)),wait=async(fn,label)=>{for(let i=0;i<800;i++){if(fn())return;await sleep(25)}throw Error('Wait timeout: '+label+' '+Array.from(document.querySelectorAll('iframe'),f=>f.contentDocument?.getElementById('status')?.textContent).join(' | '))};const run=Date.now();
 const frame=async(name,url='billing-workspace.html')=>{const f=document.createElement('iframe');f.name=run+name;f.src='/'+url;document.body.append(f);await new Promise(r=>f.onload=r);return f};const refresh=async f=>{f.contentWindow.location.reload();await new Promise(r=>f.onload=r);return f.contentWindow};
 const input=(w,id,value)=>{const e=w.document.getElementById(id);e.value=value;e.dispatchEvent(new w.Event('input'))};
 const login=async(w,mobile,password)=>{const f=w.document.getElementById('workspaceLogin');f.elements.mobile.value=mobile;f.elements.password.value=password;f.dispatchEvent(new w.Event('submit',{cancelable:true}));await wait(()=>!w.document.getElementById('workspace').hidden,'login');await wait(()=>w.document.querySelector('[data-id="f1"]'),'food menu')};
@@ -82,7 +82,48 @@ await wait(()=>a.document.getElementById('billNo').value===foodNo,'Open food bil
 a.document.getElementById('cancelBill').click();
 await wait(()=>a.document.getElementById('billDetails').textContent.includes('Cancelled Bill'),'Cancelled food receipt visible');
 assert(!a.document.getElementById('downloadPdf').disabled&&a.document.getElementById('downloadPdf').textContent.includes('Cancelled Bill'),'Cancelled PDF download available');
-document.body.dataset.tests='PASS: pending bill deletion, custom item save and generation, multi-table food drafts, refresh recovery, active table preserved, item click feedback, food/beverage bills, direct screen-only beverage save and reopen, packet/single deduction, all-user shared history, creator/updater, editable first hour, locked old bill, comments after lock, live stock, actor ledger, admin restock';
+const el=id=>a.document.getElementById(id);
+el('newFood').click();
+el('generateBill').click();
+assert(el('generateError').textContent.includes('ek item')&&el('cartList').getAttribute('aria-invalid')==='true','Empty cart explains why generation cannot start');
+a.document.querySelector('[data-id="f2"]').click();
+input(a,'discount','1000');
+el('generateBill').click();
+assert(el('generateError').textContent.includes('subtotal')&&a.document.activeElement===el('discount'),'Invalid discount is explained at the field');
+input(a,'discount','0');
+const originalRequest=a.BillingAPI.request;
+let releaseCreate, draftUpdates=0;
+const createGate=new Promise(resolve=>{releaseCreate=resolve});
+a.BillingAPI.request=async (path,options)=>{
+  if(path==='/bills'&&options?.method==='POST'&&!options.data.generate)await createGate;
+  if(options?.method==='PUT')draftUpdates++;
+  return originalRequest(path,options);
+};
+el('saveBill').click();
+el('generateBill').click();
+assert(el('generateBill').disabled&&!el('generateProgress').hidden,'One click starts generation during draft sync');
+releaseCreate();
+await wait(()=>!el('nextBill').hidden,'Single click generates after draft creation');
+assert(draftUpdates===0,'Generate skips redundant draft update');
+const firstNo=el('billNo').value;
+el('nextBill').click();
+a.document.querySelector('[data-id="f2"]').click();
+let committedNo;
+a.BillingAPI.request=async (path,options)=>{
+  const result=await originalRequest(path,options);
+  if(path==='/bills'&&options?.data?.generate&&!committedNo){
+    committedNo=result.bill_no;
+    throw new a.BillingAPI.APIError('Network unavailable',0,'offline');
+  }
+  return result;
+};
+el('generateBill').click();
+await wait(()=>el('generateError').textContent.includes('Retry Generate Bill'),'Network error appears alongside Generate');
+el('generateBill').click();
+await wait(()=>!el('nextBill').hidden,'Retry recovers the committed bill');
+assert(el('billNo').value===committedNo&&committedNo!==firstNo,'Next bill and retry keep distinct bill identities');
+a.BillingAPI.request=originalRequest;
+document.body.dataset.tests='PASS: one-click generation during draft sync, inline validation, back-to-back billing, safe retry after connection loss, pending bill deletion, custom item save and generation, multi-table food drafts, refresh recovery, active table preserved, item click feedback, food/beverage bills, direct screen-only beverage save and reopen, packet/single deduction, all-user shared history, creator/updater, editable first hour, locked old bill, comments after lock, live stock, actor ledger, admin restock';
 }catch(e){document.body.dataset.tests='FAIL: '+e.stack}
 })();
 </script></body>

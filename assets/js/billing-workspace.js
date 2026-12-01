@@ -1,8 +1,8 @@
 (()=>{
 'use strict';
 const API=BillingAPI,SESSION='c4b_staff_session',STORE='c4b_workspace_v2:',$=id=>document.getElementById(id),safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=c=>'₹'+(Number(c||0)/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),date=t=>t?new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'}).format(new Date(t*1000)):'—';
-let session=null,workspace={active:null,bills:{}},catalog={food:[],beverage:[]},category='All',historyOffset=null,historyItems=[],serverOffset=0,toastTimer=0,autosaveTimer=0,syncing=false;
-const saving=new Set(),generating=new Set(),cancelling=new Set(),discarding=new Set(),discardedIds=new Set();
+let session=null,workspace={active:null,bills:{}},catalog={food:[],beverage:[]},category='All',historyOffset=null,historyItems=[],serverOffset=0,toastTimer=0,autosaveTimer=0,syncing=false,syncAgain=false;
+const generationErrors=new Map(),saving=new Map(),generating=new Set(),cancelling=new Set(),discarding=new Set(),discardedIds=new Set();
 const archive=()=>new URLSearchParams(location.search).get('view')==='history';
 const dayFormat=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'});
 const today=()=>dayFormat.format(API.now());
@@ -10,7 +10,7 @@ const expired=b=>b?.status==='draft'&&b.created_at<Date.parse(today()+'T00:00:00
 const current=()=>workspace.bills[workspace.active];
 let billingDay;
 function pruneDrafts(){
-  for(const [key,b] of Object.entries(workspace.bills))if(expired(b))delete workspace.bills[key];
+  for(const [key,b] of Object.entries(workspace.bills))if(expired(b)){delete workspace.bills[key];generationErrors.delete(key)}
   if(!current())workspace.active=null;
 }
 function setView(historyMode,billId){
@@ -35,15 +35,36 @@ const fingerprint=b=>JSON.stringify(data(b));
 function canonical(remote,key){return gstDraft({...remote,key,id:remote.id,dirty:false,conflict:null,baseVersion:remote.version})}
 function gstDraft(b){if(b.kind==='food'&&b.status==='draft'&&b.tax_bps!==500){b.tax_bps=500;b.dirty=true;delete b.writeRequest}return b}
 function addDraft(kind){setView(false);const key=API.uid();workspace.bills[key]={key,id:null,bill_no:'Unsynced draft',kind,status:'draft',table:'',customer:'',phone:'',lines:[],discount_cents:0,tax_bps:kind==='food'?500:0,created_at:API.now()/1000,generated_at:null,creator_id:session.user.id,creator_name:session.user.name,updater_name:session.user.name,version:0,baseVersion:0,comments:[],audit:[],dirty:true};workspace.active=key;category='All';$('historyView').hidden=true;$('editor').hidden=false;persist();render();schedule();}
-function mergeRemote(remote){if(expired(remote)||discardedIds.has(remote.id))return null;let b=Object.values(workspace.bills).find(x=>x.id===remote.id);if(b?.dirty&&remote.status!=='cancelled'){if(remote.version!==b.baseVersion)b.conflict='Server par bill update ho chuka hai. Aapke local changes safe hain.';return b}const key=b?.key||remote.id;workspace.bills[key]=canonical(remote,key);return workspace.bills[key]}
-function changed(){const b=current();if(!b||locked(b)||b.generateAttempt)return;b.dirty=true;b.conflict=null;persist();renderPending();renderCart();if(b.status==='draft')schedule()}
+function mergeRemote(remote){if(expired(remote)||discardedIds.has(remote.id))return null;let b=Object.values(workspace.bills).find(x=>x.id===remote.id);if(remote.status==='draft'&&b&&(b.status!=='draft'||generating.has(b.key)||saving.has(b.key)))return b;if(b?.dirty&&remote.status!=='cancelled'){if(remote.version!==b.baseVersion)b.conflict='Server par bill update ho chuka hai. Aapke local changes safe hain.';return b}const key=b?.key||remote.id;workspace.bills[key]=canonical(remote,key);return workspace.bills[key]}
+function changed(){const b=current();if(!b||locked(b)||b.generateAttempt)return;b.dirty=true;b.conflict=null;generationErrors.delete(b.key);persist();renderPending();renderCart();if(b.status==='draft')schedule()}
 function schedule(){clearTimeout(autosaveTimer);autosaveTimer=setTimeout(()=>syncDrafts(),API.isCSV?.()?2500:700)}
-async function saveOne(b){if(!b||!b.dirty||b.generateAttempt||b.conflict||saving.has(b.key)||locked(b))return b;saving.add(b.key);const before=fingerprint(b),payload=data(b);try{
-if(!b.id){b.createAttempted=true;persist();const created=await API.request('/bills',{token:session.token,method:'POST',data:{kind:b.kind},key:'create-'+b.key});b.id=created.id;b.bill_no=created.bill_no;b.baseVersion=b.version=created.version;persist()}
+function saveOne(b){
+  b=workspace.bills[b?.key];
+  if(!b||!b.dirty||b.generateAttempt||b.conflict||generating.has(b.key)||locked(b))return b;
+  if(saving.has(b.key))return saving.get(b.key);
+  const task=saveDraftChanges(b);
+  saving.set(b.key,task);
+  return task;
+}
+async function saveDraftChanges(b){const before=fingerprint(b),payload=data(b);try{
+if(!b.id){b.createAttempted=true;persist();const created=await API.request('/bills',{token:session.token,method:'POST',data:{kind:b.kind},key:'create-'+b.key});b.id=created.id;b.bill_no=created.bill_no;b.baseVersion=b.version=created.version;persist();if(generating.has(b.key))return b}
 const body={...payload,version:b.baseVersion},signature=JSON.stringify(body);if(!b.writeRequest||b.writeRequest.signature!==signature)b.writeRequest={key:API.uid(),signature};persist();
 const remote=await API.request('/bills/'+b.id,{token:session.token,method:'PUT',data:body,key:b.writeRequest.key});const latest=workspace.bills[b.key];if(!latest)return;if(fingerprint(latest)===before)workspace.bills[b.key]=canonical(remote,b.key);else{latest.id=remote.id;latest.bill_no=remote.bill_no;latest.baseVersion=latest.version=remote.version;latest.dirty=true;delete latest.writeRequest}persist();status('Saved · '+remote.bill_no);if(workspace.active===b.key&&$('historyView').hidden)render();else renderPending();return workspace.bills[b.key]
 }catch(e){b.error=e.message;if(e.code==='conflict'||e.status===423){b.conflict=e.message;if(e.status===423)b.locked=true}persist();status(e.message);if(workspace.active===b.key)renderConflict();return null}finally{saving.delete(b.key);if(current()?.key===b.key&&$('historyView').hidden)renderCart()}}
-async function syncDrafts(){if(syncing||!session)return;syncing=true;try{for(const b of Object.values(workspace.bills))if(b.status==='draft'&&!expired(b)&&b.dirty&&!b.conflict&&!generating.has(b.key))await saveOne(b)}finally{syncing=false}}
+async function syncDrafts(){
+  if(!session)return;
+  if(syncing){syncAgain=true;return}
+  syncing=true;
+  try{
+    do{
+      syncAgain=false;
+      for(const key of Object.keys(workspace.bills)){
+        const b=workspace.bills[key];
+        if(b?.status==='draft'&&(b.id||b.createAttempted||b.lines.length||b.table?.trim()||b.customer?.trim()||b.phone?.trim()))await saveOne(b);
+      }
+    }while(syncAgain);
+  }finally{syncing=false}
+}
 async function pending(){
   pruneDrafts();
   const local=Object.values(workspace.bills).filter(b=>b.status==='draft'&&b.id&&!b.generateAttempt&&!saving.has(b.key)&&!generating.has(b.key)&&!discarding.has(b.key));
@@ -84,6 +105,7 @@ function draftLabel(b){
   return b.kind==='beverage'?'Beverage draft':b.table?'Table '+b.table:'New table';
 }
 function removeLocalDraft(key,id){
+  generationErrors.delete(key);
   if(id)discardedIds.add(id);
   delete workspace.bills[key];
   if(workspace.active===key){
@@ -149,7 +171,10 @@ function renderPending(){
 }
 function renderConflict(){const b=current(),mount=$('conflict');mount.hidden=!b?.conflict;if(!b?.conflict)return;mount.innerHTML=`<strong>${safe(b.conflict)}</strong><div><button id="loadLatest" class="fb-btn">Latest server bill load karein</button><button id="copyDraft" class="fb-btn fb-btn-dark">Local changes ko naya draft banayein</button></div>`;$('loadLatest').onclick=async()=>{if(!confirm('Local unsaved changes replace honge. Latest server bill kholein?'))return;try{const remote=await API.request('/bills/'+b.id,{token:session.token});workspace.bills[b.key]=canonical(remote,b.key);if(remote.status!=='draft')setView(true,remote.id);persist();render()}catch(e){status(e.message)}};$('copyDraft').onclick=()=>{const copy={...JSON.parse(JSON.stringify(b)),key:API.uid(),id:null,bill_no:'Unsynced draft',status:'draft',created_at:API.now()/1000,version:0,baseVersion:0,generated_at:null,locked:false,dirty:true,conflict:null,comments:[],audit:[],creator_id:session.user.id,creator_name:session.user.name};delete copy.writeRequest;delete copy.generateAttempt;delete copy.createAttempted;delete copy.error;setView(false);$('historyView').hidden=true;workspace.bills[copy.key]=gstDraft(copy);workspace.active=copy.key;persist();render();schedule()}}
 function render(){$('pendingPanel').hidden=archive();const b=current(),form=$('customItemForm');if(form.dataset.billKey!==b?.key){form.reset();form.dataset.billKey=b?.key||''}renderPending();if(!b){$('editor').hidden=true;return}$('editor').hidden=false;for(const id of ['table','customer','phone']){$(id).value=b.kind==='beverage'?'':b[id]||'';$(id).closest('label').hidden=b.kind==='beverage'}$('pdfShareFallback').hidden=true;$('receiptTitle').textContent=b.kind==='beverage'?'Call4All Beverage Bill':'Call4Food Customer Bill';$('billNo').value=b.bill_no;$('discount').value=b.discount_cents/100;$('tax').value=b.tax_bps/100;$('tax').readOnly=b.kind==='food';$('billType').textContent=b.kind==='food'?'Food bill':'Beverages / snacks bill';renderConflict();renderCart();renderMenu();renderComments()}
-function renderCart(){const b=current();if(!b)return;const ro=locked(b)||generating.has(b.key)||!!b.generateAttempt,t=totals(b);$('billDetails').innerHTML=`<p><strong>${safe(b.bill_no)}</strong>${b.kind==='food'?' · '+safe(b.table?'Table '+b.table:'No table')+'<br>'+safe(b.customer):''}<br>Created by: <strong>${safe(b.creator_name)}</strong><br>Last updated by: ${safe(b.updater_name||b.creator_name)}<br>Created: ${date(b.created_at)}${b.generated_at?'<br>Generated: '+date(b.generated_at):''}${b.status==='cancelled'?'<br><strong>Cancelled Bill</strong>':''}</p>`;$('cartList').innerHTML=b.lines.length?b.lines.map((x,i)=>`<div class="fb-cart-row"><div><strong>${safe(x.name)}</strong><small>${safe(x.variant)} · ${money(x.price_cents)} × ${x.qty}</small></div><div class="fb-qty"><button data-index="${i}" data-delta="-1" ${ro?'disabled':''} aria-label="${safe(x.name)} quantity kam karein">−</button><b>${x.qty}</b><button data-index="${i}" data-delta="1" ${ro?'disabled':''} aria-label="${safe(x.name)} quantity badhayein">+</button></div><strong>${money(x.price_cents*x.qty)}</strong></div>`).join(''):'<p class="fb-empty">Items choose karein. Doosra draft kabhi bhi khol sakte hain.</p>';$('cartList').querySelectorAll('[data-index]').forEach(btn=>btn.onclick=()=>{if(locked(b)||generating.has(b.key)||b.generateAttempt)return;const x=b.lines[Number(btn.dataset.index)];x.qty+=Number(btn.dataset.delta);b.lines=b.lines.filter(x=>x.qty>0);changed();renderMenu()});$('subtotal').textContent=money(t.subtotal);$('taxAmount').textContent=money(t.tax);$('receiptBusiness').hidden=b.kind!=='food';$('taxLabel').textContent=b.kind==='food'?'GST %':'Tax %';$('taxAmountLabel').textContent=b.kind==='food'?'GST amount':'Tax amount';$('discountAmount').textContent=money(t.discount);$('taxableAmount').textContent=money(t.base);$('total').textContent=money(t.total);$('totalLabel').textContent=b.status==='cancelled'?'Original total':'Total';$('customItemForm').hidden=b.kind!=='food';$('customItemFields').disabled=ro;for(const id of ['table','customer','phone','discount','tax'])$(id).disabled=ro;$('saveBill').disabled=ro||!b.dirty;$('saveBill').hidden=b.kind==='beverage'&&b.status==='draft';$('saveBill').textContent=b.status==='draft'?'Save draft':'Save bill changes';$('generateBill').textContent=b.kind==='beverage'?'Save beverage bill':'Generate bill';$('printBill').hidden=$('connectPrinter').hidden=$('printerStatus').hidden=b.kind==='beverage';$('connectSerialPrinter').classList.toggle('bw-food-only-hidden',b.kind==='beverage');$('whatsappNote').hidden=b.kind==='beverage'||b.status==='cancelled';$('whatsappBill').hidden=b.kind==='beverage';$('sharePdf').hidden=b.kind==='beverage'||b.status==='cancelled';$('sharePdf').disabled=b.status!=='generated'||b.dirty||cancelling.has(b.key);$('downloadPdf').hidden=b.kind==='beverage';$('downloadPdf').disabled=b.status==='draft'||b.dirty||cancelling.has(b.key);$('downloadPdf').textContent=b.status==='cancelled'?'Download Cancelled Bill PDF':'Download PDF';$('generateBill').hidden=b.status!=='draft';$('generateBill').disabled=!b.lines.length||locked(b)||generating.has(b.key);
+function renderCart(){const b=current();if(!b)return;const ro=locked(b)||generating.has(b.key)||!!b.generateAttempt,t=totals(b);$('billDetails').innerHTML=`<p><strong>${safe(b.bill_no)}</strong>${b.kind==='food'?' · '+safe(b.table?'Table '+b.table:'No table')+'<br>'+safe(b.customer):''}<br>Created by: <strong>${safe(b.creator_name)}</strong><br>Last updated by: ${safe(b.updater_name||b.creator_name)}<br>Created: ${date(b.created_at)}${b.generated_at?'<br>Generated: '+date(b.generated_at):''}${b.status==='cancelled'?'<br><strong>Cancelled Bill</strong>':''}</p>`;$('cartList').innerHTML=b.lines.length?b.lines.map((x,i)=>`<div class="fb-cart-row"><div><strong>${safe(x.name)}</strong><small>${safe(x.variant)} · ${money(x.price_cents)} × ${x.qty}</small></div><div class="fb-qty"><button data-index="${i}" data-delta="-1" ${ro?'disabled':''} aria-label="${safe(x.name)} quantity kam karein">−</button><b>${x.qty}</b><button data-index="${i}" data-delta="1" ${ro?'disabled':''} aria-label="${safe(x.name)} quantity badhayein">+</button></div><strong>${money(x.price_cents*x.qty)}</strong></div>`).join(''):'<p class="fb-empty">Items choose karein. Doosra draft kabhi bhi khol sakte hain.</p>';$('cartList').querySelectorAll('[data-index]').forEach(btn=>btn.onclick=()=>{if(locked(b)||generating.has(b.key)||b.generateAttempt)return;const x=b.lines[Number(btn.dataset.index)];x.qty+=Number(btn.dataset.delta);b.lines=b.lines.filter(x=>x.qty>0);changed();renderMenu()});$('subtotal').textContent=money(t.subtotal);$('taxAmount').textContent=money(t.tax);$('receiptBusiness').hidden=b.kind!=='food';$('taxLabel').textContent=b.kind==='food'?'GST %':'Tax %';$('taxAmountLabel').textContent=b.kind==='food'?'GST amount':'Tax amount';$('discountAmount').textContent=money(t.discount);$('taxableAmount').textContent=money(t.base);$('total').textContent=money(t.total);$('totalLabel').textContent=b.status==='cancelled'?'Original total':'Total';$('customItemForm').hidden=b.kind!=='food';$('customItemFields').disabled=ro;for(const id of ['table','customer','phone','discount','tax'])$(id).disabled=ro;$('saveBill').disabled=ro||!b.dirty;$('saveBill').hidden=b.kind==='beverage'&&b.status==='draft';$('saveBill').textContent=b.status==='draft'?'Save draft':'Save bill changes';$('generateBill').textContent=b.kind==='beverage'?'Save beverage bill':'Generate bill';$('printBill').hidden=$('connectPrinter').hidden=$('printerStatus').hidden=b.kind==='beverage';$('connectSerialPrinter').classList.toggle('bw-food-only-hidden',b.kind==='beverage');$('whatsappNote').hidden=b.kind==='beverage'||b.status==='cancelled';$('whatsappBill').hidden=b.kind==='beverage';$('sharePdf').hidden=b.kind==='beverage'||b.status==='cancelled';$('sharePdf').disabled=b.status!=='generated'||b.dirty||cancelling.has(b.key);$('downloadPdf').hidden=b.kind==='beverage';$('downloadPdf').disabled=b.status==='draft'||b.dirty||cancelling.has(b.key);$('downloadPdf').textContent=b.status==='cancelled'?'Download Cancelled Bill PDF':'Download PDF';$('generateBill').hidden=b.status!=='draft';$('generateBill').disabled=locked(b)||generating.has(b.key);
+$('nextBill').hidden=b.status!=='generated';
+$('nextBill').textContent=b.kind==='beverage'?'New beverage bill':'New food bill';
+renderGenerationError(b);
 const inProgress=b.status==='draft'&&generating.has(b.key);
 $('generateProgress').hidden=!inProgress;
 $('generateBill').setAttribute('aria-busy',String(inProgress));
@@ -158,19 +183,47 @@ $('cancelBill').hidden=b.status!=='generated';
 $('cancelBill').disabled=cancelling.has(b.key)||saving.has(b.key);
 if(b.generateAttempt&&!generating.has(b.key))$('generateBill').textContent='Retry Generate Bill';
 if(b.status==='cancelled')$('pdfShareFallback').hidden=true;$('printBill').disabled=b.status==='draft'||b.dirty||cancelling.has(b.key);$('whatsappBill').disabled=b.status!=='generated'||b.dirty||cancelling.has(b.key);$('editNotice').textContent=b.status==='cancelled'?'Cancelled bill · collection se hata diya gaya.':cancelling.has(b.key)?'Bill cancel ho raha hai.':b.generateAttempt&&!generating.has(b.key)?'Save verify karne ke liye Retry Generate Bill dabayein.':generating.has(b.key)?'Bill generate ho raha hai; save hone ka wait karein.':ro?'1 ghanta poora: bill edit nahi hoga. Neeche comment add kar sakte hain.':b.generated_at?'Editable until '+date(b.generated_at+3600)+' IST. Changes save karna zaroori hai.':'Pending bill: draft device par turant save hota hai. Stock generate karne par deduct hoga.';$('saveState').textContent=b.dirty?'Device saved · sync pending':'Saved';}
-function renderMenu(){const b=current();if(!b)return;const list=catalog[b.kind]||[],cats=['All',...new Set(list.map(x=>x.category))];if(!cats.includes(category))category='All';$('categories').innerHTML=cats.map(c=>`<button class="fb-cat ${c===category?'active':''}" data-cat="${safe(c)}">${safe(c)}</button>`).join('');$('categories').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{category=btn.dataset.cat;renderMenu()});const query=$('menuSearch').value.trim().toLowerCase(),items=list.filter(x=>(category==='All'||x.category===category)&&(!query||(x.name+' '+x.category).toLowerCase().includes(query)));$('menuGrid').innerHTML=items.length?items.map(x=>{const qty=b.lines.filter(l=>l.item_id===x.id).reduce((s,l)=>s+l.qty,0);return `<article class="fb-item ${qty?'added':''}"><div><h3>${safe(x.name)}</h3><small>${safe(x.category)}${b.kind==='beverage'?' · Stock '+x.stock+' single units':''}</small></div><div class="fb-item-actions">${x.variants.map(v=>`<button data-id="${safe(x.id)}" data-variant="${safe(v.key)}" ${locked(b)||generating.has(b.key)?'disabled':''}>${safe(v.key)} ${money(v.price_cents)}</button>`).join('')}</div>${qty?`<span class="bw-added">✓ Added ${qty}</span>`:''}</article>`}).join(''):'<p class="fb-empty">No items available. Admin se items/stock add karwayein.</p>';$('menuGrid').querySelectorAll('[data-id]').forEach(btn=>btn.onclick=()=>{if(locked(b)||generating.has(b.key)||b.generateAttempt)return;const item=list.find(x=>x.id===btn.dataset.id),v=item.variants.find(v=>v.key===btn.dataset.variant),line=b.lines.find(x=>x.item_id===item.id&&x.variant===v.key);if(line)line.qty++;else b.lines.push({item_id:item.id,name:item.name,variant:v.key,price_cents:v.price_cents,units:v.units||0,qty:1});changed();renderMenu();toast('✓ '+item.name+' · '+v.key+' added to '+(b.kind==='food'&&b.table?'Table '+b.table:b.bill_no))})}
+function renderMenu(){const b=current();if(!b)return;const list=catalog[b.kind]||[],cats=['All',...new Set(list.map(x=>x.category))];if(!cats.includes(category))category='All';$('categories').innerHTML=cats.map(c=>`<button class="fb-cat ${c===category?'active':''}" data-cat="${safe(c)}">${safe(c)}</button>`).join('');$('categories').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{category=btn.dataset.cat;renderMenu()});const query=$('menuSearch').value.trim().toLowerCase(),items=list.filter(x=>(category==='All'||x.category===category)&&(!query||(x.name+' '+x.category).toLowerCase().includes(query)));$('menuGrid').innerHTML=items.length?items.map(x=>{const qty=b.lines.filter(l=>l.item_id===x.id).reduce((s,l)=>s+l.qty,0);return `<article class="fb-item ${qty?'added':''}"><div><h3>${safe(x.name)}</h3><small>${safe(x.category)}${b.kind==='beverage'?' · Stock '+x.stock+' single units':''}</small></div><div class="fb-item-actions">${x.variants.map(v=>`<button data-id="${safe(x.id)}" data-variant="${safe(v.key)}" ${locked(b)||generating.has(b.key)||b.generateAttempt?'disabled':''}>${safe(v.key)} ${money(v.price_cents)}</button>`).join('')}</div>${qty?`<span class="bw-added">✓ Added ${qty}</span>`:''}</article>`}).join(''):'<p class="fb-empty">No items available. Admin se items/stock add karwayein.</p>';$('menuGrid').querySelectorAll('[data-id]').forEach(btn=>btn.onclick=()=>{if(locked(b)||generating.has(b.key)||b.generateAttempt)return;const item=list.find(x=>x.id===btn.dataset.id),v=item.variants.find(v=>v.key===btn.dataset.variant),line=b.lines.find(x=>x.item_id===item.id&&x.variant===v.key);if(line)line.qty++;else b.lines.push({item_id:item.id,name:item.name,variant:v.key,price_cents:v.price_cents,units:v.units||0,qty:1});changed();renderMenu();toast('✓ '+item.name+' · '+v.key+' added to '+(b.kind==='food'&&b.table?'Table '+b.table:b.bill_no))})}
 function renderComments(){const b=current();$('comments').innerHTML=(b.comments||[]).map(c=>`<div class="bw-comment">${safe(c.body)}<br><small>${safe(c.actor_name)} · ${date(c.created_at)}</small></div>`).join('')||'<p>No comments.</p>';$('billAudit').innerHTML=(b.audit||[]).map(a=>`<p class="bw-audit">${safe(({draft_created:'Draft banaya',draft_saved:'Draft saved',generated:'Bill generated',bill_edited:'Bill edited',cancelled:'Bill cancelled'})[a.action]||a.action)} · ${safe(a.actor_name)} · ${date(a.created_at)}</p>`).join('');$('commentForm').querySelector('button').disabled=!b.id;}
+function renderGenerationError(b){
+  const error=b.status==='draft'?generationErrors.get(b.key):null;
+  const message=$('generateError');
+  message.textContent=error?.message||'';
+  message.hidden=!error;
+  for(const id of ['discount','tax','cartList']){
+    if(error?.field===id){
+      $(id).setAttribute('aria-invalid','true');
+      $(id).setAttribute('aria-errormessage',message.id);
+    }else{
+      $(id).removeAttribute('aria-invalid');
+      $(id).removeAttribute('aria-errormessage');
+    }
+  }
+}
+function generationValidation(b){
+  if(!b.lines.length)return {field:'cartList',message:'Bill generate karne ke liye kam se kam ek item add karein.'};
+  if(!$('discount').validity.valid)return {field:'discount',message:'Discount mein ₹0 ya usse zyada ki amount bharein. Maximum 2 decimal places allowed hain.'};
+  if(b.discount_cents>totals(b).subtotal)return {field:'discount',message:'Discount bill ke subtotal se zyada nahi ho sakta.'};
+  if(b.kind==='beverage'&&!$('tax').validity.valid)return {field:'tax',message:'Tax 0 se 100% ke beech bharein. Maximum 2 decimal places allowed hain.'};
+  return null;
+}
 async function generate(){
   let b=current();
-  if(b?.status!=='draft'||locked(b)||!b.lines.length||generating.has(b.key))return;
-  const key=b.key;
+  if(b?.status!=='draft'||locked(b)||generating.has(b.key))return;
+  const key=b.key,validation=!b.generateAttempt&&generationValidation(b);
+  if(validation){
+    generationErrors.set(key,validation);
+    renderGenerationError(b);
+    if(validation.field!=='cartList')$(validation.field).focus();
+    return;
+  }
+  generationErrors.delete(key);
   generating.add(key);
   renderPending();renderCart();renderMenu();
   try{
-    for(let i=0;saving.has(key)&&i<100;i++)await new Promise(r=>setTimeout(r,100));
+    await saving.get(key);
     b=workspace.bills[key];
     if(!b||expired(b))throw Error('Draft expire ho gaya. Naya bill banayein.');
-    if(saving.has(key))throw Error('Draft sync chal raha hai. Thodi der mein generate karein.');
     if(b.conflict)throw Error(b.conflict);
     if(!b.id&&b.createAttempted&&!b.generateAttempt){
       const created=await API.request('/bills',{token:session.token,method:'POST',data:{kind:b.kind},key:'create-'+key});
@@ -188,12 +241,15 @@ async function generate(){
     if(remote.kind==='beverage')loadMenu();
     status('Bill generated · '+remote.bill_no);
   }catch(e){
-    if(b&&[400,404,409,422,423].includes(e.status)){
+    if(b&&e.code!=='github'&&e.code!=='unavailable'&&[400,404,409,422,423].includes(e.status)){
       delete b.generateAttempt;
       if(e.code==='conflict')b.conflict=e.message;
       persist();if(current()?.key===key)renderConflict();
     }
+    const message=b?.generateAttempt?e.message+' Save verify karne ke liye Retry Generate Bill dabayein.':e.message;
+    generationErrors.set(key,{message});
     status(e.message);
+    if(workspace.active!==key)toast(message);
   }finally{
     generating.delete(key);renderPending();
     if(workspace.active===key){renderCart();renderMenu()}
@@ -299,7 +355,7 @@ $('historyAll').onclick=()=>{selectHistoryPeriod('all');history()};
 $('historyDay').onchange=()=>{selectHistoryPeriod($('historyDay').value?'day':'today');history()};
 $('historyMonth').onchange=()=>{selectHistoryPeriod($('historyMonth').value?'month':'today');history()};
 for(const id of ['historyFrom','historyTo'])$(id).onchange=()=>{selectHistoryPeriod($('historyFrom').value||$('historyTo').value?'range':'today');history()};
-$('historyRefresh').onclick=()=>history();$('historyMore').onclick=()=>history(false);$('refreshPending').onclick=()=>{pending();syncDrafts()};$('menuSearch').oninput=renderMenu;for(const id of ['table','customer','phone'])$(id).oninput=()=>{if(current()&&!locked(current())){current()[id]=$(id).value;changed()}};for(const [id,field]of [['discount','discount_cents'],['tax','tax_bps']])$(id).oninput=()=>{if(!current()||locked(current())||(id==='tax'&&current().kind==='food'))return;current()[field]=Math.max(0,Math.round(Number($(id).value||0)*100));changed()};$('saveBill').onclick=()=>saveOne(current());$('generateBill').onclick=generate;$('cancelBill').onclick=cancelBill;$('whatsappBill').onclick=whatsapp;$('downloadPdf').onclick=downloadPdf;$('sharePdf').onclick=sharePdf;BillingPrinter.attach({
+$('historyRefresh').onclick=()=>history();$('historyMore').onclick=()=>history(false);$('refreshPending').onclick=()=>{pending();syncDrafts()};$('menuSearch').oninput=renderMenu;for(const id of ['table','customer','phone'])$(id).oninput=()=>{if(current()&&!locked(current())){current()[id]=$(id).value;changed()}};for(const [id,field]of [['discount','discount_cents'],['tax','tax_bps']])$(id).oninput=()=>{if(!current()||locked(current())||(id==='tax'&&current().kind==='food'))return;current()[field]=Math.max(0,Math.round(Number($(id).value||0)*100));changed()};$('saveBill').onclick=()=>saveOne(current());$('generateBill').onclick=generate;$('nextBill').onclick=()=>addDraft(current().kind);$('cancelBill').onclick=cancelBill;$('whatsappBill').onclick=whatsapp;$('downloadPdf').onclick=downloadPdf;$('sharePdf').onclick=sharePdf;BillingPrinter.attach({
   connectButton: $('connectPrinter'),
   serialButton: $('connectSerialPrinter'),
   printButton: $('printBill'),

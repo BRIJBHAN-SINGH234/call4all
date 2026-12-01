@@ -1,7 +1,5 @@
 """Run a real Chrome + SQLite billing test on localhost with isolated fake accounts."""
-import json
 import shutil
-import subprocess
 import sys
 import tempfile
 import threading
@@ -12,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from billing_service.store import Store
 from billing_service.server import Handler, ThreadingHTTPServer
+from chrome_driver import browser_test
 
 def run():
     browser = shutil.which('google-chrome') or shutil.which('chromium') or shutil.which('chromium-browser')
@@ -54,13 +53,10 @@ def run():
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            result = subprocess.run([browser, '--headless', '--no-sandbox', '--disable-gpu', '--user-data-dir='+str(root/'chrome'), '--virtual-time-budget=170000', '--dump-dom', f'http://127.0.0.1:{server.server_port}/__test/billing-ui.html'], capture_output=True, text=True, timeout=60)
-            import re
-            match = re.search(r'<body data-tests="([^"]+)', result.stdout)
-            message = match.group(1) if match else 'FAIL: browser test did not finish'
+            message, dom = browser_test(browser, root / 'chrome', f'http://127.0.0.1:{server.server_port}/__test/billing-ui.html')
             print(message)
             if not message.startswith('PASS:'):
-                (ROOT / 'tests' / 'billing-last-failure.html').write_text(result.stdout)
+                (ROOT / 'tests' / 'billing-last-failure.html').write_text(dom)
                 raise SystemExit(1)
         finally:
             server.shutdown()
