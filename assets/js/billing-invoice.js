@@ -26,8 +26,8 @@ function create(b){
   doc.setFont('helvetica','bold');doc.setTextColor(47,53,45);doc.setFontSize(10);doc.text(business.brand,left+5,25);
   doc.setFontSize(23);doc.text(business.subBrand,left+5,35);
   muted('Good Food • Great Mood',left+5,43,8);
-  write(b.status==='cancelled'?'CANCELLED BILL':'CUSTOMER BILL',right-5,27,12,{align:'right'});
-  muted('Branch: '+business.branch,right-5,35,8,{align:'right'});
+  write(b.provisional?'PROVISIONAL RECEIPT':b.status==='cancelled'?'CANCELLED BILL':'CUSTOMER BILL',right-5,27,12,{align:'right'});
+  muted(b.provisional?'Shared save pending':'Branch: '+business.branch,right-5,35,8,{align:'right'});
   muted('call4all.co.in  |  '+business.phone,right-5,42,7,{align:'right'});
   write('GSTIN: '+business.gstin,left,57,9);
   muted('Legal name: '+business.legalName,right,57,7,{align:'right'});

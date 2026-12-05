@@ -16,8 +16,11 @@ async function invoiceTests(w){
   await wait(()=>rejectGenerate);
   assert(!d.getElementById('generateProgress').hidden&&d.getElementById('generateBill').disabled,'Generate displays progress and blocks duplicate clicks');
   assert(w.location.href===initialURL&&opened===0,'Generating stays in the billing window');
-  rejectGenerate(new Error('Invoice test generation failed'));
-  await wait(()=>d.getElementById('status').textContent==='Invoice test generation failed');
+  assert(!d.getElementById('downloadPdf').disabled&&d.getElementById('downloadPdf').textContent.includes('provisional'),'Provisional PDF is available while save is waiting');
+  const queued=JSON.parse(w.localStorage.getItem('c4b_workspace_v2:'+api.session('c4b_staff_session').user.id));
+  assert(queued.bills[queued.active].queuedAt&&queued.bills[queued.active].generateAttempt.key,'Queue and request identity are saved locally before confirmation');
+  rejectGenerate(new Error('Invoice test generation interrupted'));
+  await wait(()=>d.getElementById('status').textContent.includes('Bill queued'));
   assert(d.getElementById('generateProgress').hidden&&!d.getElementById('generateBill').disabled,'Failed generation clears progress and allows retry');
   api.request=request;
   d.getElementById('generateBill').click();
