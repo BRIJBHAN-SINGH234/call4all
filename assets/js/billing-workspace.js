@@ -109,7 +109,22 @@ async function pending(){
     renderPending();
   }catch(e){status(e.message)}
 }
-async function loadMenu(){if(!navigator.onLine)return;try{catalog=await API.request('/menu',{token:session.token});workspace.catalog=catalog;persist();renderMenu()}catch(e){status(e.message)}}
+let menuRequest;
+async function loadMenu(){
+  if(!session||!navigator.onLine)return;
+  if(menuRequest)return menuRequest;
+  menuRequest=(async()=>{
+    try{
+      catalog=await API.request('/menu',{token:session.token});
+      workspace.catalog=catalog;
+      persist();
+      renderMenu();
+    }catch(e){status(e.message)}
+    finally{menuRequest=null}
+  })();
+  return menuRequest;
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadMenu()});
 function draftLabel(b){
   return b.kind==='beverage'?'Beverage draft':b.table?'Table '+b.table:'New table';
 }

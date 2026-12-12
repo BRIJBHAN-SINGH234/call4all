@@ -8,7 +8,7 @@
  *   - GitHub API calls:  network-only (sensitive, never cache)
  */
 
-const CACHE_VERSION = 'v42-2026-12-05-billing-queue';
+const CACHE_VERSION = 'v43-2026-12-12-billing-menu';
 const STATIC_CACHE = 'c4a-static-' + CACHE_VERSION;
 const RUNTIME_CACHE = 'c4a-runtime-' + CACHE_VERSION;
 
@@ -50,14 +50,14 @@ const PRECACHE_URLS = [
   ,'/assets/js/billing-csv.js?v=20261205-1'
   ,'/assets/js/billing-api.js'
   ,'/assets/js/billing-invoice.js?v=20261205-2'
-  ,'/assets/js/billing-workspace.js?v=20261205-2'
+  ,'/assets/js/billing-workspace.js?v=20261212-1'
   ,'/assets/vendor/jspdf-4.2.1.umd.min.js'
   ,'/assets/vendor/invoice-font.js'
   ,'/data/billing-config.json'
   ,'/food-billing.html'
   ,'/food-billing-manifest.json'
   ,'/assets/css/food-billing.css'
-  ,'/assets/js/food-billing.js?v=20261124-2'
+  ,'/assets/js/food-billing.js?v=20261212-1'
   ,'/assets/js/billing-printer.js?v=20261124-2'
   ,'/data/food-menu.csv'
   ,'/data/billing-users.csv'
