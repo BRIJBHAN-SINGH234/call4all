@@ -12,14 +12,40 @@ const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).joi
 async function hash(password,salt){const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:120000,hash:'SHA-256'},key,256))}
 function create(config,API){
  const repo=config.repository||'BRIJBHAN-SINGH234/call4all',branch=config.branch||'main',path=config.recordsPath||'data/billing-records.csv',root='https://api.github.com/repos/'+repo,SESSION='c4b_csv_credentials';
+ const archiveUrl=config.archiveUrl||'';
  let offset=0,queue=Promise.resolve();
+ async function archiveRequest(credential,payload){
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(archiveUrl))fail('Google Sheet billing archive configure karein.',503);
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
+  let body;
+  try{
+   const response=await fetch(archiveUrl,{method:'POST',body:JSON.stringify({...payload,githubToken:credential}),
+    credentials:'omit',signal:controller.signal});
+   if(response.ok)body=await response.json();
+  }catch{}finally{clearTimeout(timer)}
+  if(!body?.ok)fail(body?.error||'Google Sheet billing history load nahi hui. Dobara try karein.',
+   body?.code==='not_found'?404:503);
+  return body;
+ }
+ async function archivedHistory(credential,q,yesterday){
+  const filters=Object.fromEntries(['from','to','kind','creator','status','q'].map(name=>[name,q.get(name)||'']));
+  if(!filters.to||filters.to>=yesterday)filters.to=dayFormat.format((cutoff(yesterday)-1)*1000);
+  const rows=[];
+  let offset=0;
+  do{
+   const result=await archiveRequest(credential,{action:'list',...filters,limit:100,offset});
+   rows.push(...result.items);
+   offset=result.next_offset;
+  }while(offset!==null);
+  return rows;
+ }
  const now=()=>Math.floor(Date.now()/1000+offset),fail=(msg,status=400,code='invalid')=>{throw new API.APIError(msg,status,code)};
  const txt=(v,name,max=160,required=false)=>{if(typeof v!=='string'||v.length>max||(required&&!v.trim()))fail(name+' sahi bharein.');return v.trim()};
  const num=(v,name,min=0,max=1e9)=>{if(!Number.isSafeInteger(v)||v<min||v>max)fail(name+' valid whole number hona chahiye.');return v};
  const credentials=()=>{try{return JSON.parse(localStorage.getItem(SESSION)||sessionStorage.getItem(SESSION))}catch{return null}};
  const access=()=>credentials()?.access||sessionStorage.getItem('c4b_csv_access')||localStorage.getItem('c4a_admin_token')||'';
  async function gh(url,token,options={}){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);let r;try{r=await fetch(url,{...options,signal:controller.signal,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,...(options.body?{'Content-Type':'application/json'}:{}),...options.headers}})}catch{fail('GitHub connection nahi hui. Draft safe hai; dobara sync karein.',0,'offline')}finally{clearTimeout(timer)}const date=Date.parse(r.headers.get('Date'));if(Number.isFinite(date))offset=(date-Date.now())/1000;if(!r.ok){let body={};try{body=await r.json()}catch{}const message=r.status===403||r.status===429?'GitHub access/rate limit: token permissions check karein ya thodi der baad retry karein.':r.status===401?'GitHub token invalid/expired hai. Dobara connect karein.':body.message||'GitHub save failed.';fail(message,r.status,'github')}return r}
- async function file(name,token){const r=await gh(root+'/contents/'+name+'?ref='+encodeURIComponent(branch),token,{headers:{Accept:'application/vnd.github.object+json'}});const body=await r.json();let content;if(body.encoding==='base64')content=unbase64(body.content);else content=await(await gh(root+'/contents/'+name+'?ref='+encodeURIComponent(branch),token,{headers:{Accept:'application/vnd.github.raw+json'}})).text();return{sha:body.sha,rows:csvRead(content)}}
+ async function file(name,token){const r=await gh(root+'/contents/'+name+'?ref='+encodeURIComponent(branch),token,{headers:{Accept:'application/vnd.github.object+json'}});const body=await r.json();let content;if(body.encoding==='base64')content=unbase64(body.content);else content=await(await gh(root+'/git/blobs/'+encodeURIComponent(body.sha),token,{headers:{Accept:'application/vnd.github.raw+json'}})).text();return{sha:body.sha,rows:csvRead(content)}}
  async function put(name,rows,headers,sha,token){await gh(root+'/contents/'+name,token,{method:'PUT',body:JSON.stringify({branch,sha,message:'Update shared billing CSV [skip ci]',content:base64(csvWrite(headers,rows))})})}
  function pub(u){return{id:u.id,mobile:u.mobile,name:u.name,role:u.role||'staff',status:String(u.status).toLowerCase()}}
  function admin(actor){if(actor.role!=='admin')fail('Sirf admin yeh action kar sakta hai.',403,'forbidden')}
@@ -76,7 +102,7 @@ function create(config,API){
   const signature=JSON.stringify({route,method,data});
   for(let retry=0;retry<6;retry++){
    const f=retry===0?firstFile:await file(path,credential),s=decode(f.rows);let result;
-   if(mutation){const previous=s.request.find(r=>r.actor_id===a.id&&r.id===key);if(previous){if(previous.signature!==signature)fail('Request key alag data ke saath reuse nahi kar sakte.',409);return{...previous.response,server_now:now()}}}
+   if(mutation){let previous=s.request.find(r=>r.actor_id===a.id&&r.id===key);if(previous){if(previous.archived)previous=(await archiveRequest(credential,{action:'request',id:key,actorId:a.id})).request;if(previous.signature!==signature)fail('Request key alag data ke saath reuse nahi kar sakte.',409);return{...previous.response,server_now:now()}}}
    if(p==='/bills/expire-drafts'&&method==='POST'){
     const ids=new Set(s.bill.filter(expiredDraft).map(b=>b.id));
     if(!ids.size)return{deleted:0,server_now:now()};
@@ -93,18 +119,29 @@ function create(config,API){
      (!status||(status==='issued'?['generated','cancelled'].includes(b.status):b.status===status))&&
      (!q.get('creator')||b.creator_id===q.get('creator'))&&b[dateField]>=from&&b[dateField]<to&&
      (!search||[b.bill_no,b.table,b.customer,b.creator_name].some(v=>String(v||'').toLowerCase().includes(search)))).reverse();
-    result=page(rows,q);
-    result.items=result.items.map(b=>bill(s,b.id));
-    result.collection_cents=rows.reduce((sum,b)=>sum+(b.status==='generated'?Number(b.total_cents||0):0),0);
+    const yesterday=dayFormat.format((now()-86400)*1000);
+    const includeArchive=archiveUrl&&['generated','cancelled','issued'].includes(status)&&from<cutoff(yesterday);
+    const liveIds=new Set(s.bill.map(b=>b.id));
+    const archived=includeArchive?(await archivedHistory(credential,q,yesterday)).filter(b=>!liveIds.has(b.id)):[];
+    const merged=archived.length?[...rows,...archived].sort((a,b)=>
+     (b.generated_at||b.created_at)-(a.generated_at||a.created_at)||String(b.id).localeCompare(String(a.id))):rows;
+    result=page(merged,q);
+    result.items=result.items.map(b=>b.archived?b:bill(s,b.id));
+    result.collection_cents=merged.reduce((sum,b)=>sum+(b.status==='generated'?Number(b.total_cents||0):0),0);
    }
-   else if(p==='/bills'&&method==='POST'){if(!['food','beverage'].includes(data.kind))fail('Bill type choose karein.');const id=API.uid(),t=now(),seq=Math.max(s.bill.reduce((max,b)=>Math.max(max,b.seq||0),0),s.request.reduce((max,r)=>Math.max(max,r.response?.seq||0),0))+1,b={id,seq,bill_no:(data.kind==='food'?'C4F':'C4B')+'-'+new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t*1000)).replace(/\D/g,'')+'-'+String(seq).padStart(6,'0'),kind:data.kind,status:'draft',...clean(s,data,data.kind,foods),created_at:t,updated_at:t,generated_at:null,creator_id:a.id,creator_name:a.name,updater_id:a.id,updater_name:a.name,version:1};if(data.generate===true){
+   else if(p==='/bills'&&method==='POST'){if(!['food','beverage'].includes(data.kind))fail('Bill type choose karein.');const id=API.uid(),t=now(),seq=Math.max(s.bill.reduce((max,b)=>Math.max(max,b.seq||0),0),s.request.reduce((max,r)=>Math.max(max,r.seq||r.response?.seq||0),0))+1,b={id,seq,bill_no:(data.kind==='food'?'C4F':'C4B')+'-'+new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t*1000)).replace(/\D/g,'')+'-'+String(seq).padStart(6,'0'),kind:data.kind,status:'draft',...clean(s,data,data.kind,foods),created_at:t,updated_at:t,generated_at:null,creator_id:a.id,creator_name:a.name,updater_id:a.id,updater_name:a.name,version:1};if(data.generate===true){
     if(!b.lines.length)fail('Pehle items add karein.');
     if(b.kind==='beverage')adjustBillStock(s,b,[],b.lines,a,'bill_sale');
     b.status='generated';b.generated_at=t;
    }
    s.bill.push(b);audit(s,b,b.status==='generated'?'generated':'draft_created',a);result=bill(s,id)}
    else if(/^\/bills\/[^/]+(?:\/(?:generate|comments|discard|cancel))?$/.test(p)){
-    const [, ,id,action]=p.split('/'),b=s.bill.find(b=>b.id===id);if(!b||expiredDraft(b))fail('Bill nahi mila.',404);
+    const [, ,id,action]=p.split('/'),b=s.bill.find(b=>b.id===id);
+    if(!b&&!action&&method==='GET'&&archiveUrl){
+     const archived=await archiveRequest(credential,{action:'detail',id});
+     return {...archived.bill,server_now:now()};
+    }
+    if(!b||expiredDraft(b))fail('Bill nahi mila.',404);
     if(method==='GET'&&!action)result=bill(s,id);
     else if(action==='discard'&&method==='POST'){
      if(b.status!=='draft')fail('Sirf pending bill delete kar sakte hain.',409,'conflict');

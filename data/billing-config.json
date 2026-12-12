@@ -3,5 +3,6 @@
   "repository": "BRIJBHAN-SINGH234/call4all",
   "branch": "main",
   "recordsPath": "data/billing-records.csv",
+  "archiveUrl": "https://script.google.com/macros/s/AKfycbzZz63fRVjCRtzLAhM9JZeYv8jl0082ps1DQJuWz35gQGfvysCnXEjvO0lvWTNgv9wC7g/exec",
   "apiBase": ""
 }
