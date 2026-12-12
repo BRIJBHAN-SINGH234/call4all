@@ -139,6 +139,26 @@ breakfast-02,Breakfast,Upma,,50,active,2
 breakfast-03,Breakfast,Idli Sambhar (2 pcs),,60,active,3
 breakfast-04,Breakfast,Masala Dosa,,90,active,4
 breakfast-05,Breakfast,Bread Butter Toast,,40,active,5
-breakfast-06,Breakfast,Veg Grilled Sandwich,,70,active,6
 breakfast-07,Breakfast,Puri Sabji (4 puris),,80,active,7
 food-1797067366832,Thali,Extra Subji,,20,active,10
+pizza-01,Pizza,Double Tomato Onion Pizza,,145,active,1
+pizza-02,Pizza,Garden Fresh Pizza,,160,active,2
+pizza-03,Pizza,Spicy Paneer Onion Pizza,,170,active,3
+pizza-04,Pizza,Mushroom Capsicum Pizza,,180,active,4
+pizza-05,Pizza,Paneer Supreme Pizza,,200,active,5
+pizza-06,Pizza,Mushroom Feast Pizza,,200,active,6
+pizza-07,Pizza,Ultimate Paneer Mushroom Pizza,,220,active,7
+pizza-08,Pizza,Loaded Double Cheese Pizza,,240,active,8
+burger-01,Burger,Aloo Tikki Burger,,49,active,1
+burger-02,Burger,Veg Burger,,59,active,2
+burger-03,Burger,Cheese Burger,,79,active,3
+burger-04,Burger,Double Cheese Burger,,99,active,4
+burger-05,Burger,Paneer Burger,,99,active,5
+burger-06,Burger,Spicy Paneer Burger,,119,active,6
+sandwich-01,Sandwich,Veg Sandwich,,59,active,1
+breakfast-06,Sandwich,Veg Grilled Sandwich,,69,active,2
+sandwich-03,Sandwich,Cheese Sandwich,,79,active,3
+sandwich-04,Sandwich,Cheese Corn Sandwich,,89,active,4
+sandwich-05,Sandwich,Paneer Sandwich,,99,active,5
+sandwich-06,Sandwich,Paneer Grilled Sandwich,,119,active,6
+sandwich-07,Sandwich,Club Sandwich,,129,active,7
