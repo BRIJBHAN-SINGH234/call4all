@@ -39,7 +39,7 @@ for filename in files:
         if src and not (ROOT / src[1]).is_file():
             errors.append(f"{filename}: missing image {src[1]}")
     if filename.startswith("rooms-flats-mansarovar-"):
-        for token in ('name="keywords"', 'type="application/ld+json"', 'href="properties.html?type=rent&amp;q=', 'width="1200" height="760" alt="'):
+        for token in ('name="keywords"', 'type="application/ld+json"', 'class="button" href="properties.html"', 'width="1200" height="760" alt="'):
             if token not in source:
                 errors.append(f"{filename}: missing {token}")
     if not re.search(r'<html\s+lang="en-IN"', source, re.I):
@@ -90,6 +90,8 @@ for path in ROOT.glob("*.html"):
 # Catch broken relative links across all frontend HTML.
 for path in ROOT.glob("*.html"):
     source = path.read_text()
+    if re.search(r'href=["\'][^"\']*properties\.html[?#]', source, re.I):
+        errors.append(f"{path.name}: use the shared properties.html URL without filters")
     for href in re.findall(r'href=["\']([^"\']+)', source, re.I):
         target = href.split("#", 1)[0].split("?", 1)[0]
         if target and not re.match(r"^(?:https?:|mailto:|tel:|javascript:|/)", target) and not (ROOT / target).exists():

@@ -10,7 +10,7 @@ BASE = 'https://call4all.co.in/'
 HUB = 'rooms-flats-mansarovar-jaipur.html'
 PHOTO = 'assets/mansarovar-plan.webp'
 ALT = 'Sample 1 BHK plan with a balcony off the bedroom, separate kitchen and living room'
-RENT = 'properties.html?type=rent'
+LISTINGS = 'properties.html'
 GROUPS = {}
 GUIDES = {}
 for line in (ROOT / 'data/mansarovar-guides.txt').read_text().splitlines():
@@ -75,7 +75,7 @@ def build(name=None):
         title = 'Rooms & Flats for Rent in Mansarovar Jaipur | Call4All'
         heading = 'Rooms and flats for rent in Mansarovar, Jaipur'
         description = 'Search Mansarovar, Jaipur by colony, road, sector or landmark. Compare rooms, PGs, 1 RK and BHK flats and check rental listings before a visit.'
-        intro = 'Start with your daily destination. Explore Mansarovar, Mansarovar Extension and nearby Jaipur neighbourhoods by road, sector or landmark.'
+        intro = 'Start with your daily destination. Explore Mansarovar by road, sector or landmark.'
         details, bottom = directory(), ''
     query = name or area
     url = BASE + filename
@@ -119,8 +119,7 @@ def build(name=None):
 <main>
 <div class="hero"><div><small>JAIPUR / RENTAL GUIDE</small>
 <h1>{escape(heading)}</h1><p>{intro}</p>
-<div class="actions"><a class="button" href="{RENT}&amp;q={quote(query)}#propertyListings">Show properties →</a>
-<a href="{RENT}#propertyListings">All rentals</a></div>
+<div class="actions"><a class="button" href="{LISTINGS}">Show all properties →</a></div>
 <p lang="hi">इलाके के नाम से लिस्टिंग खोजें। घर खाली है या नहीं और किराया कितना है, जाने से पहले पूछ लें।</p></div>
 <figure><img src="{PHOTO}" width="1200" height="760" alt="{ALT}" decoding="async">
 <figcaption>Example 1 BHK layout · For comparison only</figcaption></figure></div>
@@ -131,7 +130,7 @@ def build(name=None):
 <div><h3>2 or 3 BHK flat</h3><p>Add maintenance, parking and travel to the monthly rent before splitting it. Confirm the refundable deposit and any brokerage separately.</p></div>
 </div></section>
 {bottom}
-</main><footer><a href="properties.html">Property listings</a><a href="rooms-flats-kukas.html">Kukas rentals</a><a href="index.html">Call4All Jaipur</a></footer>
+</main><footer><a href="{LISTINGS}">All properties</a><a href="index.html">Call4All Jaipur</a></footer>
 </body></html>
 '''
     path = ROOT / filename

@@ -94,7 +94,7 @@ for filename, (kind, title, heading) in PAGES.items():
 <p><a class="btn btn-primary" href="https://wa.me/917737353588?text=Hello%20Call4All%2C%20I%20need%20a%20rental%20in%20Kukas.%20Please%20confirm%20availability%20and%20rent.">WhatsApp your rental requirement</a> <a href="#book">Submit a requirement</a></p></div>
 <section class="service-detail property-page-listings" id="rental-listings"><h2>Browse {'rooms, PG and 1RK' if kind == 'room' else 'BHK flats' if kind == 'flat' else 'rooms and flats'} in Kukas</h2><p>Saved listing snapshot; call to confirm availability. Open a listing for photos and details.</p>
 <div class="property-list-grid" data-property-related="6" data-property-area="kukas" data-property-kind="{kind}">{cards}</div>
-<p><a href="properties.html?type=rent#propertyListings">Explore all rental properties and map</a></p></section>
+<p><a href="properties.html">Explore all properties and map</a></p></section>
 <section class="faq-section" id="faq"><h2 class="section-title">Kukas rental questions</h2><div class="faq-list">{faq_html}</div></section>
 '''
     schema = [

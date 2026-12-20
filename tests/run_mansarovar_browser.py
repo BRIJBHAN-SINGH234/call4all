@@ -29,6 +29,7 @@ hub = hub.replace('href="assets/', f'href="{ROOT.as_uri()}/assets/').replace('sr
 check(hub, '''
   document.body.style.width='360px';
   verify(document.querySelector('main').scrollWidth<=360);
+  verify(document.querySelector('.button').getAttribute('href')==='properties.html');
   verify(document.querySelector('figure img').naturalWidth===1200);
   const field=document.querySelector('#find');
   field.value='Shipra Path';
@@ -40,16 +41,22 @@ source = (ROOT / 'properties.html').read_text()
 source = re.sub(r'<script\b.*?</script>|<link[^>]*>', '', source, flags=re.S)
 source = source.replace('</body>', '''<script>
 const base={status:'Active',approval_status:'Approved',price:'11000',property_type:'Lease/Rent',location:'Kshipra Path'};
-window.CsvAPI={loadAllPublic:async()=>({items:[base,{...base,property_type:'Sale'},
+window.CsvAPI={loadAllPublic:async()=>({items:[base,{...base,price:'3500000',property_type:'Sale'},
   {...base,status:'Inactive'},{...base,location:'Kukas'}]})};
 ''' + (ROOT / 'assets/js/properties.js').read_text() + '</script></body>')
-check(source, '''
-  verify(document.querySelectorAll('.property-list-card').length===1);
-  verify(document.querySelector('#propertySearch').value==='Shipra Path');
-  document.querySelector('#propertyResetFilters').click();
-  verify(document.querySelectorAll('.property-list-card').length===2);
-''', '?type=rent&q=Shipra%20Path')
-check(source, '''
-  verify(document.querySelector('#propertyListGrid .empty-map a').search==='?type=rent');
-''', '?type=rent&q=NoMatch')
-print('Rental guide and property filters passed')
+for url in ('', '?type=rent&q=Shipra%20Path'):
+    check(source, '''
+      const search=document.querySelector('#propertySearch');
+      const filter=document.querySelector('#propertyTypeFilter');
+      const count=()=>document.querySelectorAll('.property-list-card').length;
+      verify(count()===3 && !filter.value && !search.value);
+      filter.value='Lease/Rent';
+      filter.dispatchEvent(new Event('change'));
+      verify(count()===2);
+      search.value='Shipra Path';
+      search.dispatchEvent(new Event('input'));
+      verify(count()===1);
+      document.querySelector('#propertyResetFilters').click();
+      verify(count()===3);
+    ''', url)
+print('Shared property listing and manual filters passed')

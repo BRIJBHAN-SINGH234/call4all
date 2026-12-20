@@ -8,8 +8,8 @@ it when users ask service-related questions.
 
 ## Mansarovar, Jaipur rental guides
 
-- [Rooms and flats by colony, sector and landmark](https://call4all.co.in/rooms-flats-mansarovar-jaipur.html) includes Mansarovar Extension and nearby areas. These are search guides. Sample layouts do not depict listed homes.
-- [Rental inventory](https://call4all.co.in/properties.html?type=rent) covers multiple areas. Verify the address, price period and availability before suggesting a specific home.
+- [Rooms and flats by colony, sector and landmark](https://call4all.co.in/rooms-flats-mansarovar-jaipur.html) covers Mansarovar, Jaipur. These are search guides. Sample layouts do not depict listed homes.
+- [All properties](https://call4all.co.in/properties.html) lists sales and rentals together. Verify the address, price period and availability before suggesting a specific home.
 
 ## Identity
 

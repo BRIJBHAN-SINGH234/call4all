@@ -61,10 +61,7 @@
   async function mapPage(){
     const el=document.getElementById('propertyMap');if(!el)return;
     let thaliMount=document.getElementById('propertyThaliAd');if(!thaliMount){thaliMount=document.createElement('div');thaliMount.id='propertyThaliAd';document.querySelector('.property-list-section')?.before(thaliMount)}thaliMount.innerHTML=thaliAd();
-    const params=new URLSearchParams(location.search);
-    const rentals=params.get('type')==='rent';
-    let list=await load(),markers=[];
-    if(rentals)list=list.filter(p=>type(p)==='Lease/Rent');
+    const list=await load(),markers=[];
     if(!window.L)el.hidden=true;
     const map=window.L ? L.map(el,{minZoom:4,maxZoom:19,maxBoundsViscosity:.8,worldCopyJump:false}) : null;
     if(map){
@@ -82,28 +79,22 @@
     }
     addItemListSchema(list);
     const grid=document.getElementById('propertyListGrid'),count=document.getElementById('propertyCount'),search=document.getElementById('propertySearch'),filter=document.getElementById('propertyTypeFilter'),minPriceInput=document.getElementById('propertyMinPrice'),maxPriceInput=document.getElementById('propertyMaxPrice'),resetButton=document.getElementById('propertyResetFilters');
-    if(minPriceInput && !minPriceInput.value) minPriceInput.value='100';
-    if(maxPriceInput && !maxPriceInput.value) maxPriceInput.value='50000';
-    if(rentals){
-      filter.value='Lease/Rent';
-      filter.disabled=true;
-    }
-    search.value=(params.get('q')||'').trim().slice(0,100);
-    if(search.value)minPriceInput.value=maxPriceInput.value='';
+    filter.value='';
+    search.value='';
+    minPriceInput.value=maxPriceInput.value='';
     const normalize=value=>value.toLowerCase().replace(/mans(?:a?rova?r|rover|arover)/g,'mansarovar')
       .replace(/kshipra/g,'shipra').replace(/manyawas/g,'mangyawas').replace(/[.,'-]/g,' ').replace(/\s+/g,' ').trim();
     function render(){
       const q=normalize(search.value),t=filter.value,minPrice=priceValue(minPriceInput.value),maxPrice=priceValue(maxPriceInput.value);
       const heading=document.querySelector('#propertyListings h2');
-      if(heading)heading.textContent=q?'Search results for '+search.value:(rentals?'Rental properties':'Properties Across India');
+      if(heading)heading.textContent=q?'Search results for '+search.value:(t==='Lease/Rent'?'Rental properties':t==='Sale'?'Properties for sale':'All properties');
       const shown=list.filter(p=>{
         if((t && type(p)!==t)||!priceMatches(p,minPrice,maxPrice))return false;
         const text=normalize([p.title,p.description,p.location,p.city,p.state,type(p)].join(' '));
         return /^sector \d+$/.test(q) ? (' '+text+' ').includes(' '+q+' ') : text.includes(q);
       });
-      const all=rentals?'properties.html?type=rent#propertyListings':'properties.html#propertyListings';
       grid.innerHTML=shown.length?shown.map(card).join(''):
-        '<p class="empty-map">No matching property found.'+(q?' <a href="'+all+'">Clear area and browse all listings</a>':'')+'</p>';
+        '<p class="empty-map">No matching property found. <a href="properties.html">Browse all properties</a></p>';
       count.textContent=shown.length+' of '+list.length+' properties';
       bindVideoButtons(grid);
       markers.forEach(m=>{
@@ -112,7 +103,7 @@
         if(!show&&map.hasLayer(m))m.removeFrom(map);
       });
     }
-    search.addEventListener('input',render);filter.addEventListener('change',render);minPriceInput.addEventListener('input',render);maxPriceInput.addEventListener('input',render);resetButton.addEventListener('click',()=>{search.value='';filter.value=rentals?'Lease/Rent':'';minPriceInput.value='100';maxPriceInput.value='50000';render()});render();
+    search.addEventListener('input',render);filter.addEventListener('change',render);minPriceInput.addEventListener('input',render);maxPriceInput.addEventListener('input',render);resetButton.addEventListener('click',()=>{search.value='';filter.value='';minPriceInput.value=maxPriceInput.value='';render()});render();
   }
 
   async function detailPage(){
