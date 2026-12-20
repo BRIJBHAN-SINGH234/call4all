@@ -9,7 +9,7 @@
   const locationName=p=>{
     const value=(p.location || '').trim();
     if(value) return value;
-    return 'Kukas, Jaipur, Rajasthan';
+    return [p.city,p.state].filter(Boolean).join(', ') || 'Confirm location';
   };
   const detailUrl=p=>'property.html?id='+encodeURIComponent(String(p.id||''));
   const absoluteUrl=(value,fallback)=>{try{return new URL(value||fallback,location.href).href}catch(_){return new URL(fallback,location.href).href}};
@@ -56,39 +56,71 @@
   function card(p){return `<article class="property-list-card"><a href="${detailUrl(p)}"><img src="${safe(image(p.image_path))}" alt="${safe(p.title)} property ${safe(type(p))} in ${safe(locationName(p))}" loading="lazy"></a><div class="property-list-body"><span class="property-type type-${type(p)==='Sale'?'sale':'rent'}">${typeIcon(p)} ${safe(type(p))}</span><h3><a href="${detailUrl(p)}">${safe(p.title)}</a></h3><h2 class="property-location-tag">📍 ${safe(locationName(p))}</h2><strong class="property-card-price">${money(p.price)}</strong><p>📐 ${safe(p.width_ft)} × ${safe(p.height_ft)} ft · ${Number(p.width_ft)*Number(p.height_ft)||0} sq ft</p><div class="property-card-actions"><a class="property-view-link" href="${detailUrl(p)}">View details →</a>${videoButton(p)}<a class="btn btn-property-call btn-sm" href="${callUrl()}">☎ Call</a><a class="btn btn-whatsapp btn-sm" href="${whatsappUrl(p)}" target="_blank" rel="noopener">WhatsApp</a></div></div></article>`}
   function addItemListSchema(list){const s=document.createElement('script');s.type='application/ld+json';s.textContent=JSON.stringify({'@context':'https://schema.org','@type':'ItemList',name:'Properties for Sale and Rent Across India',numberOfItems:list.length,itemListElement:list.map((p,i)=>({'@type':'ListItem',position:i+1,item:{'@type':'RealEstateListing',name:p.title,url:'https://call4all.co.in/'+detailUrl(p),image:[absoluteUrl(p.og_image||p.image_path,'assets/icons/icon-512.png')],description:p.meta_description||p.description,offers:{'@type':'Offer',price:String(p.price||''),priceCurrency:'INR',availability:'https://schema.org/InStock',url:'https://call4all.co.in/'+detailUrl(p)},address:{'@type':'PostalAddress',addressLocality:p.city||'Jaipur',addressRegion:p.state||'Rajasthan',addressCountry:'IN'}}}))});document.head.appendChild(s)}
 
-  function priceValue(value){const normalized=String(value||'').replace(/[^\d.]/g,'');const parsed=Number(normalized);return Number.isFinite(parsed)&&parsed>=0?parsed:null}
+  function priceValue(value){const normalized=String(value||'').replace(/[^\d.]/g,'');if(!normalized)return null;const parsed=Number(normalized);return Number.isFinite(parsed)&&parsed>=0?parsed:null}
   function priceMatches(item,minPrice,maxPrice){const price=Number(item.price)||0;if(minPrice!==null&&price<minPrice)return false;if(maxPrice!==null&&price>maxPrice)return false;return true}
   async function mapPage(){
     const el=document.getElementById('propertyMap');if(!el)return;
     let thaliMount=document.getElementById('propertyThaliAd');if(!thaliMount){thaliMount=document.createElement('div');thaliMount.id='propertyThaliAd';document.querySelector('.property-list-section')?.before(thaliMount)}thaliMount.innerHTML=thaliAd();
-    if(!window.L)return;
-    const map=L.map(el,{minZoom:4,maxZoom:19,maxBoundsViscosity:.8,worldCopyJump:false});
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,noWrap:true,bounds:[[-90,-180],[90,180]],attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
-    map.fitBounds(INDIA_BOUNDS,{padding:[18,18]});map.setMaxBounds([[-5,55],[45,110]]);
-    let list=await load(),markers=[],markerBounds=L.latLngBounds([]);
-    if(new URLSearchParams(location.search).get('type')==='rent')list=list.filter(p=>type(p)==='Lease/Rent');
-    if(list.length){const social=absoluteUrl(list[0].og_image||list[0].image_path,'assets/icons/icon-512.png');setMeta('meta[property="og:image"]','property',social);setMeta('meta[property="og:image:secure_url"]','property',social);setMeta('meta[name="twitter:image"]','name',social);}
-    list.forEach(p=>{
-      const lat=Number(p.latitude),lon=Number(p.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lon))return;markerBounds.extend([lat,lon]);
-      const sale=type(p)==='Sale',icon=L.divIcon({className:'',html:`<div class="property-pin ${sale?'pin-sale':'pin-rent'}"><span>${typeIcon(p)}</span></div>`,iconSize:[36,36],iconAnchor:[18,36]});
-      const m=L.marker([lat,lon],{icon}).addTo(map).bindPopup(`<div class="property-popup"><img src="${safe(image(p.image_path))}" alt=""><span class="property-type type-${sale?'sale':'rent'}">${typeIcon(p)} ${safe(type(p))}</span><h3>${safe(p.title)}</h3><b>${money(p.price)}</b><div>📍 ${safe(locationName(p))}</div><div>${safe(p.width_ft)} × ${safe(p.height_ft)} ft</div><a href="${detailUrl(p)}">View full details</a></div>`);
-      m._property=p;markers.push(m);
-    });
-    if(markerBounds.isValid())map.fitBounds(markerBounds.pad(.25),{maxZoom:12});
+    const params=new URLSearchParams(location.search);
+    const rentals=params.get('type')==='rent';
+    let list=await load(),markers=[];
+    if(rentals)list=list.filter(p=>type(p)==='Lease/Rent');
+    if(!window.L)el.hidden=true;
+    const map=window.L ? L.map(el,{minZoom:4,maxZoom:19,maxBoundsViscosity:.8,worldCopyJump:false}) : null;
+    if(map){
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,noWrap:true,bounds:[[-90,-180],[90,180]],attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+      map.fitBounds(INDIA_BOUNDS,{padding:[18,18]});map.setMaxBounds([[-5,55],[45,110]]);
+      const markerBounds=L.latLngBounds([]);
+      if(list.length){const social=absoluteUrl(list[0].og_image||list[0].image_path,'assets/icons/icon-512.png');setMeta('meta[property="og:image"]','property',social);setMeta('meta[property="og:image:secure_url"]','property',social);setMeta('meta[name="twitter:image"]','name',social);}
+      list.forEach(p=>{
+        const lat=Number(p.latitude),lon=Number(p.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lon))return;markerBounds.extend([lat,lon]);
+        const sale=type(p)==='Sale',icon=L.divIcon({className:'',html:`<div class="property-pin ${sale?'pin-sale':'pin-rent'}"><span>${typeIcon(p)}</span></div>`,iconSize:[36,36],iconAnchor:[18,36]});
+        const m=L.marker([lat,lon],{icon}).addTo(map).bindPopup(`<div class="property-popup"><img src="${safe(image(p.image_path))}" alt=""><span class="property-type type-${sale?'sale':'rent'}">${typeIcon(p)} ${safe(type(p))}</span><h3>${safe(p.title)}</h3><b>${money(p.price)}</b><div>📍 ${safe(locationName(p))}</div><div>${safe(p.width_ft)} × ${safe(p.height_ft)} ft</div><a href="${detailUrl(p)}">View full details</a></div>`);
+        m._property=p;markers.push(m);
+      });
+      if(markerBounds.isValid())map.fitBounds(markerBounds.pad(.25),{maxZoom:12});
+    }
     addItemListSchema(list);
     const grid=document.getElementById('propertyListGrid'),count=document.getElementById('propertyCount'),search=document.getElementById('propertySearch'),filter=document.getElementById('propertyTypeFilter'),minPriceInput=document.getElementById('propertyMinPrice'),maxPriceInput=document.getElementById('propertyMaxPrice'),resetButton=document.getElementById('propertyResetFilters');
     if(minPriceInput && !minPriceInput.value) minPriceInput.value='100';
     if(maxPriceInput && !maxPriceInput.value) maxPriceInput.value='50000';
-    function render(){const q=(search.value||'').toLowerCase(),t=filter.value,minPrice=priceValue(minPriceInput.value),maxPrice=priceValue(maxPriceInput.value),shown=list.filter(p=>(!t||type(p)===t)&&priceMatches(p,minPrice,maxPrice)&&(!q||(p.title+' '+p.description+' '+p.location+' '+p.city+' '+p.state+' '+type(p)+' '+(p.location ? p.location.replace(/,/g,' ') : '')).toLowerCase().includes(q)));grid.innerHTML=shown.length?shown.map(card).join(''):'<p class="empty-map">No matching property found.</p>';count.textContent=shown.length+' of '+list.length+' properties';bindVideoButtons(grid);markers.forEach(m=>{const show=shown.includes(m._property);if(show&&!map.hasLayer(m))m.addTo(map);if(!show&&map.hasLayer(m))m.removeFrom(map)})}
-    search.addEventListener('input',render);filter.addEventListener('change',render);minPriceInput.addEventListener('input',render);maxPriceInput.addEventListener('input',render);resetButton.addEventListener('click',()=>{search.value='';filter.value='';minPriceInput.value='100';maxPriceInput.value='50000';render()});render();
+    if(rentals){
+      filter.value='Lease/Rent';
+      filter.disabled=true;
+    }
+    search.value=(params.get('q')||'').trim().slice(0,100);
+    if(search.value)minPriceInput.value=maxPriceInput.value='';
+    const normalize=value=>value.toLowerCase().replace(/mans(?:a?rova?r|rover|arover)/g,'mansarovar')
+      .replace(/kshipra/g,'shipra').replace(/manyawas/g,'mangyawas').replace(/[.,'-]/g,' ').replace(/\s+/g,' ').trim();
+    function render(){
+      const q=normalize(search.value),t=filter.value,minPrice=priceValue(minPriceInput.value),maxPrice=priceValue(maxPriceInput.value);
+      const heading=document.querySelector('#propertyListings h2');
+      if(heading)heading.textContent=q?'Search results for '+search.value:(rentals?'Rental properties':'Properties Across India');
+      const shown=list.filter(p=>{
+        if((t && type(p)!==t)||!priceMatches(p,minPrice,maxPrice))return false;
+        const text=normalize([p.title,p.description,p.location,p.city,p.state,type(p)].join(' '));
+        return /^sector \d+$/.test(q) ? (' '+text+' ').includes(' '+q+' ') : text.includes(q);
+      });
+      const all=rentals?'properties.html?type=rent#propertyListings':'properties.html#propertyListings';
+      grid.innerHTML=shown.length?shown.map(card).join(''):
+        '<p class="empty-map">No matching property found.'+(q?' <a href="'+all+'">Clear area and browse all listings</a>':'')+'</p>';
+      count.textContent=shown.length+' of '+list.length+' properties';
+      bindVideoButtons(grid);
+      markers.forEach(m=>{
+        const show=shown.includes(m._property);
+        if(show&&!map.hasLayer(m))m.addTo(map);
+        if(!show&&map.hasLayer(m))m.removeFrom(map);
+      });
+    }
+    search.addEventListener('input',render);filter.addEventListener('change',render);minPriceInput.addEventListener('input',render);maxPriceInput.addEventListener('input',render);resetButton.addEventListener('click',()=>{search.value='';filter.value=rentals?'Lease/Rent':'';minPriceInput.value='100';maxPriceInput.value='50000';render()});render();
   }
 
   async function detailPage(){
     const mount=document.getElementById('propertyDetail');if(!mount)return;
     const id=mount.dataset.catalogId||new URLSearchParams(location.search).get('id'),p=(await load()).find(x=>x.id===id);
     if(!p){setMeta('meta[name="robots"]','name','noindex,follow');mount.innerHTML='<p class="empty-map">Property not found or no longer active.</p>';return}
-    const generatedCanonical=`https://call4all.co.in/${detailUrl(p)}`,place=locationName(p);
-    const canonical=absoluteUrl(p.canonical_url,generatedCanonical);
+    const generatedCanonical=`https://call4all.co.in/property-${encodeURIComponent(p.id)}.html`,place=locationName(p);
+    const canonical=mount.dataset.catalogId?generatedCanonical:absoluteUrl(p.canonical_url,generatedCanonical);
     const generatedTitle=`${p.title} ${type(p)} in ${place} | Call4All`;
     const generatedDesc=`${p.title} available for ${type(p)} in ${place}. Price ${money(p.price)}, size ${p.width_ft} × ${p.height_ft} feet. View photos, video and map location.`;
     const seoTitle=(p.meta_title||generatedTitle).trim(),desc=(p.meta_description||generatedDesc).trim();

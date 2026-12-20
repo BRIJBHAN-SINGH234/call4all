@@ -27,8 +27,8 @@ Disallow: /building-materials-admin.html
 Disallow: /weekend-crew-admin.html
 Disallow: /logo-preview.html
 Disallow: /home-classic.html
-Disallow: /llms.txt
-Disallow: /llms-full.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
 
 # OpenAI search and user-request crawlers may access the public site.
 User-agent: OAI-SearchBot

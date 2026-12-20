@@ -1,0 +1,90 @@
+# Place | Address reference | Viewing advice
+[Colonies and neighbourhoods]
+SFS Colony|Sector 1 and SFS Circle|Ask for the block number and time the walk from the circle to the actual staircase.
+SFS Circle|SFS Colony, B2 Bypass side|Compare a room above the shops with a flat inside the colony at closing time.
+Agarwal Farm|Meera Marg, Sector 10|Use the Saket Hospital side as a meeting point and check how far groceries are from the flat on foot.
+Anand Vihar|Riddhi Siddhi crossing|Confirm the lane off the crossing and try the return route without taking a wrong-side shortcut.
+Ganesh Colony|Mansarovar, Jaipur|Ask for the sector and a nearby shop with the map pin to distinguish other Jaipur colonies with the same name.
+Sona Badi|Narayan Niwas|Confirm whether Narayan Niwas is the meeting point or the building where the room is located.
+Raghu Vihar|Maharani Puliya|Check which side of the bridge the entrance is on before estimating the walk to transport.
+Vishveshariya Nagar|Gopalpura Bypass, behind Yashraj Hotel|Ask for directions from the hotel to the residential lane and check whether a cab can turn at the door.
+Radha Mukut Vihar|New Sanganer Road|Compare entrances from the main road and the inner lane for two-wheeler access.
+Shree Shyam Vihar B|New Sanganer Road|Confirm the B block on the address and check the last turn with the owner before visiting.
+Shiv Vihar B|Mangyawas|Request a building pin inside the B block and test the walking route to the nearest pickup point.
+Mangyawas|Manyawas, near Shiv Vihar B|Try both Manyawas and Mangyawas when searching. Match the street sign to the pin before comparing rents.
+Sumer Nagar|Sanganer Road, Kids Club School area|Ask whether the address is in Sumer Nagar or its extension and try the school route at pickup time.
+Giriraj Nagar|Muhana Mandi Road|Check the route from the mandi road to the front door early in the morning if you work late shifts.
+Mansarovar Extension|Dholai and Patrakar Colony area|Get the society name and approach road. Compare travel from the society gate with travel from the flat itself.
+Dholai|Mansarovar Extension|Ask for the exact apartment block and check the last stretch of the approach road after dark.
+Patrakar Colony|Mansarovar Extension side|Confirm the colony phase and calculate monthly transport from the building to your regular stop.
+Keshav Vihar|Behind Riddhi Siddhi, Gopalpura Bypass|Use the park as a second reference and check whether the route from the junction stays lit.
+Shree Gopal Nagar|Gopalpura Bypass, Shree Gopal Nagar II Park|Confirm the part number and check if the entrance faces the park or the bypass.
+10-B Scheme|Shivaji Park, Gopalpura Bypass|Use the full scheme number to distinguish this address from Sector 10 at Agarwal Farm.
+Triveni Nagar|Gopalpura Bypass, Triveni Nagar Puliya|Compare the walk to the shopping centre with the route across the bridge at commute time.
+Shanti Nagar|Rukmani Birla school area, Jaipur|Match the school landmark to the address because several Jaipur neighbourhoods share this name.
+[Roads and transport]
+Mansarovar Metro Station|Jaipur Metro, New Sanganer Road side|Choose the station entrance you will use and walk from there to the building. Include any road crossing in your travel time.
+New Sanganer Road|Rajat Path and Sector 60 side|Ask for the nearest junction and check the U-turn needed for the return trip to your flat.
+Madhyam Marg|Swarn Path to Rajat Path shopping stretch|Visit at shop closing time to see if the residential staircase and bike parking stay accessible.
+Shipra Path|Also written Kshipra Path, VT Road crossing|Ask for the nearest crossroad and the sector. Check traffic noise from the bedroom with the windows open.
+VT Road|Shipra Path and India International School side|Compare the walk to the crossing during school hours and after traffic clears.
+Swarn Path|Sector 24 and Madhyam Marg|Check whether the unit faces the shopping stretch or a quieter residential lane behind it.
+Rajat Path|Sectors 56 and 60|Ask which end of Rajat Path is closest and compare the routes towards New Sanganer Road and Madhyam Marg.
+Bhrigu Path|Sector 11|Match the house number to the sector and check for an independent entrance if sharing a floor.
+Kiran Path|Mansarovar, Jaipur|Arrange to meet at the exact lane entrance and check how far you would carry luggage from a cab.
+Patel Marg|Sectors 90 and 101|Confirm the sector before scheduling visits so you can group homes on the same side of the road.
+Vijay Path|Vijay Path Tiraha|Check whether the room overlooks the junction and listen for turning traffic during your usual study hours.
+Meera Marg|Agarwal Farm, Sector 10|Use the hospital as a reference and compare access from the main road with the lane behind the building.
+Gopalpura Bypass|Triveni Nagar Puliya to Riddhi Siddhi|Check the nearest legal crossing on foot and the length of the return route by vehicle.
+Riddhi Siddhi Chauraha|Gopalpura Bypass, Anand Vihar side|Ask the owner which exit leads to the flat and test that crossing during the evening rush.
+B2 Bypass|SFS Colony and Stone Park side|Identify the service road entrance and check if a moving van can reach the building directly.
+Muhana Mandi Road|Giriraj Nagar side|Test your commute at market opening time and check the lane width for two-wheelers.
+ISKCON Road|Mansarovar Extension, temple approach|Ask for the nearest turn off the temple road and check cab access on a busy evening.
+Varun Path|Mansarovar, Jaipur|Get a second address reference such as the nearest numbered sector and verify the walking route to your bus stop.
+Aravali Marg|Mansarovar, Jaipur|Confirm the spelling on the map pin and check the exact cross street before comparing travel times.
+Vikramaditya Marg|Mansarovar, Jaipur|Use the nearest intersection to arrange a visit and compare street parking with reserved parking inside the building.
+[Parks and markets]
+City Park|Madhyam Marg, Mansarovar|Choose the gate you plan to use. A flat facing the boundary wall may involve a longer walk to the entrance.
+Fountain Square|City Park area, Mansarovar|Visit in the evening to see whether visitor parking blocks the lane to the flat.
+Thadi Market|Sector 118, Dwarkadas Park|Check morning deliveries and evening foot traffic if the room is above a market shop.
+Dwarkadas Park|Sector 118, Thadi Market|Ask which park gate is opposite the building and check the walk to the market from there.
+Stone Park|B2 Bypass, SFS Colony|Compare the park-facing side with the bypass-facing side for bedroom noise.
+Bharat Mata Park|Sector 47|Confirm Sector 47 on the listing and check the walking route around the park to the nearest grocery store.
+Chandrashekhar Azad Park|Sector 40|Ask for a gate number or street corner and check lighting along the park boundary after sunset.
+Abhimanyu Park|Sector 69|Check whether the balcony faces the park and whether trees limit daylight on lower floors.
+Sant Teuram Park|Sector 53 and 54 area|Verify the sector on the house plate before arranging a second visit with flatmates.
+Rajendra Prasad Udhyan|Sector 52|Use Sector 52 in the map search and check how close the ground-floor windows are to the footpath.
+Rose Garden|Mansarovar, Jaipur|Request a pin for the garden entrance and time the route from the building without cutting through the garden.
+Shivaji Park|10-B Scheme, Gopalpura Bypass|Confirm the 10-B address and check access to the bypass when the park gates are closed.
+[Schools, hospitals and places of worship]
+India International School|Kshipra Path, opposite VT Road|Check which gate handles pickup and time the walk with the road crossing included.
+Modern School|Shipra Path, opposite VT Road|Confirm the campus on Shipra Path and check whether school vehicles queue outside the flat.
+Banyan Tree School|Sector 7, Madhyam Marg|Walk the school route from the building and confirm where a school van could stop.
+Kids Club School|Sumer Nagar, Sanganer Road|Check whether the rental is on the school side of the road and inspect the pedestrian crossing.
+SBIOA Public School|Mansarovar, Jaipur|Use the full school name in the address and confirm that the quoted distance is to the student entrance.
+Tagore Hospital|Tagore Lane, Sector 7, Shipra Path|For shift work, check late entry to the building and listen for ambulance noise from the sleeping area.
+Saket Hospital|Meera Marg, Sector 10, Agarwal Farm|For a short stay, confirm the minimum term and check lift access between the street and the room.
+ISKCON Temple|ISKCON Road, Mansarovar area|Compare access during a temple event with a normal weekday and confirm an alternative pickup point.
+Metro MAS Hospital|Technology Park, Shipra Path|Confirm the hospital entrance for your shift and check whether the lift operates overnight.
+St Wilfred's School|Kiran Path, Sector 3|Specify the school on Kiran Path when enquiring so the owner does not direct you to a college campus.
+Technology Park|Shipra Path, Sector 5 side|Check walking access from the park entrance and test mobile reception at your proposed work desk.
+[Numbered sectors]
+Sector 1|SFS Colony|Include SFS in the address and confirm the block to avoid a visit to a different Sector 1 in Jaipur.
+Sector 3|Kiran Path|Use the school as a meeting point and inspect the route to your lane during pickup hours.
+Sector 4|Madhyam Marg shopping centre|Check whether a shop below the flat uses the same entrance or meter as the residence.
+Sector 5|Technology Park and Shipra Path|Compare the main road walk with the inside lane route to the park entrance.
+Sector 7|Tagore Lane and Madhyam Marg|Confirm whether the property is closer to the hospital or the school before planning a visit.
+Sector 10|Agarwal Farm, Meera Marg|Use the Meera Marg address to distinguish a Sector 10 home from a 10-B Scheme listing.
+Sector 11|Bhrigu Path|Ask for the full house number and an entrance photo to distinguish the floor from other units at the address.
+Sector 24|Swarn Path|Check the route to Madhyam Marg at shop closing time and ask about overnight parking.
+Sector 40|Chandrashekhar Azad Park|Walk the lane from the park and check how much evening activity reaches the bedroom.
+Sector 47|Bharat Mata Park|Use the park as a pickup point and check whether an auto can stop at the building.
+Sector 52|Rajendra Prasad Udhyan|Check the view from the balcony and ask whether any terrace access is shared.
+Sector 54|Sant Teuram Park area|Confirm the house is in Sector 54 when the map pin falls near the Sector 53 boundary.
+Sector 56|Rajat Path|Ask for the Sector 56 turn rather than meeting at the Sector 60 end of Rajat Path.
+Sector 60|New Sanganer Road and Rajat Path|Check both road approaches with the owner and note the easier route for a moving vehicle.
+Sector 69|Abhimanyu Park|Compare the walk from the park to the front door with the vehicle route to parking.
+Sector 79|Shipra Path|Check whether the address opens onto Shipra Path or a parallel residential lane.
+Sector 90|Patel Marg|Confirm the number starts with 90 and ask for a map pin before visiting other Patel Marg homes.
+Sector 101|Patel Marg|Arrange a meeting at the Sector 101 turn and check the nearest grocery route on foot.
+Sector 118|Thadi Market and Dwarkadas Park|Inspect entrance access during evening shopping hours and ask where residents park.

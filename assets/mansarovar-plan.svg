@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+ <rect width="1200" height="760" rx="42" fill="#faf2de"/>
+ <g stroke="#183f3c" stroke-width="10" fill="#fffdf6">
+  <path d="M90 90H1110V670H90Z"/>
+  <path fill="#c8dfcc" d="M90 90H570V190H90Z"/>
+  <path fill="#fad5b5" d="M870 90H1110V330H870Z"/>
+  <path fill="#d9ebe9" d="M90 460H290V670H90Z"/>
+  <path d="M570 90V485M570 585V670M290 460H410M510 460H570" fill="none"/>
+ </g>
+ <g stroke="#fffdf6" stroke-width="14">
+  <path d="M185 190H330M290 505V600M870 232V311M745 670H866"/>
+ </g>
+ <g stroke="#35746c" fill="none" stroke-width="5">
+  <path d="M570 485h100a100 100 0 0 1-100 100M745 670V549a121 121 0 0 1 121 121M290 505h-95a95 95 0 0 0 95 95"/>
+  <path d="M94 250V390M680 94H810M1106 400V570" stroke-width="16" stroke="#e98756"/>
+ </g>
+ <g stroke="#34675e" stroke-width="4" fill="#c1d6b8">
+  <rect x="340" y="214" width="202" height="218" rx="10"/>
+  <rect x="359" y="226" width="76" height="40" rx="10" fill="white"/>
+  <rect x="448" y="226" width="76" height="40" rx="10" fill="white"/>
+  <path d="M340 281H542V309H340Z" fill="#fffdf6"/>
+  <rect x="962" y="389" width="116" height="222" rx="28"/>
+  <rect x="956" y="408" width="80" height="89" rx="13" fill="#eff4d9"/>
+  <rect x="956" y="505" width="80" height="89" rx="13" fill="#eff4d9"/>
+  <circle cx="745" cy="225" r="70" fill="#fad5b5"/>
+  <circle cx="745" cy="129" r="20"/><circle cx="745" cy="321" r="20"/>
+ </g>
+ <g fill="#183f3c" font-family="DejaVu Sans,sans-serif" font-weight="bold" text-anchor="middle" font-size="30">
+  <text x="330" y="151">BALCONY</text><text x="215" y="333">BEDROOM</text>
+  <text x="190" y="643">BATH</text><text x="990" y="203">KITCHEN</text>
+  <text x="793" y="458">LIVING</text><text x="805" y="720">ENTRY</text>
+ </g>
+</svg>

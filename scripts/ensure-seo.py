@@ -42,7 +42,7 @@ OVERRIDES = {
     "flower-bouquet-kukas.html": ("Flower Bouquet Delivery in Kukas Jaipur", "Order fresh bouquets, hotel-room decoration and event flowers in Kukas, Jaipur for birthdays, anniversaries, weddings and gifts."),
     "home-tutor-kukas.html": ("Home Tutor in Kukas Jaipur | CBSE, RBSE & Exams", "Find home tutors in Kukas for Classes 1–12, CBSE, RBSE, Maths, Science, English, NEET and JEE with flexible timings."),
     "manpower-supply-kukas.html": ("Manpower Supply in Kukas Jaipur | Local Staff", "Hire skilled and unskilled staff for Kukas factories, resorts, hotels, warehouses, weddings and events on daily or contract terms."),
-    "properties.html": ("Property for Sale & Rent in Kukas Jaipur | Call4All", "Browse approved property for sale, rent and lease near Kukas, Jaipur. Compare photos, prices, dimensions and map locations."),
+    "properties.html": ("Property for Sale & Rent in Jaipur | Call4All", "Browse approved property for sale, rent and lease in Jaipur. Search by locality and compare photos, prices, dimensions and map locations."),
     "second-hand-items.html": ("Second-Hand Items in Kukas Jaipur | Call4All", "Browse approved used furniture, electronics and appliances in Kukas and Jaipur. Check photos, condition and price, then enquire on WhatsApp."),
     "handmade-items.html": ("Handmade Items in Jaipur | Local Artisan Products", "Discover handmade gifts, jewellery, pottery and home decor from local artisans in Kukas and Jaipur, with prices and WhatsApp ordering."),
 }

@@ -1,6 +1,6 @@
 # Call4All — Jaipur's Trusted Service Aggregator
 
-Last updated: 2026-07-21
+Last updated: 2026-12-20
 
 > Call4All is a one-stop service aggregator based in Jaipur, Rajasthan (India)
 > that connects customers to verified local providers for rental cars, rooms &
@@ -20,6 +20,11 @@ coordination, follow-up and quality control on behalf of the customer.
 **Website:** https://call4all.co.in/
 **Hours:** Open 24/7 (round-the-clock support, same-day bookings whenever possible)
 **Pricing:** No platform fee for customers. Pay the verified provider directly. Market-rate transparent pricing.
+
+## Mansarovar, Jaipur rental guides
+
+- [Rooms and flats by colony, sector and landmark](https://call4all.co.in/rooms-flats-mansarovar-jaipur.html) includes Mansarovar Extension and nearby areas. These are search guides. Sample layouts do not depict listed homes.
+- [Rental inventory](https://call4all.co.in/properties.html?type=rent) covers multiple areas. Verify the address, price period and availability before suggesting a specific home.
 
 ## Services in Kukas, Jaipur (dedicated pages)
 

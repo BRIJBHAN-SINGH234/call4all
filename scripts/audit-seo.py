@@ -3,6 +3,8 @@
 from pathlib import Path
 from html import unescape
 import re
+import json
+import csv
 
 ROOT = Path(__file__).resolve().parent.parent
 SITEMAP = (ROOT / "sitemap.xml").read_text()
@@ -25,6 +27,21 @@ titles = {}
 canonicals = {}
 for filename in files:
     source = (ROOT / filename).read_text()
+    for block in re.findall(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', source, re.S | re.I):
+        try:
+            json.loads(block)
+        except json.JSONDecodeError as exc:
+            errors.append(f"{filename}: invalid structured data {exc}")
+    for image in re.findall(r'<img\b[^>]*>', source, re.I):
+        if not re.search(r'\balt\s*=', image, re.I):
+            errors.append(f"{filename}: missing image alt attribute")
+        src = re.search(r'src="(assets/[^"?#]+)', image)
+        if src and not (ROOT / src[1]).is_file():
+            errors.append(f"{filename}: missing image {src[1]}")
+    if filename.startswith("rooms-flats-mansarovar-"):
+        for token in ('name="keywords"', 'type="application/ld+json"', 'href="properties.html?type=rent&amp;q=', 'width="1200" height="760" alt="'):
+            if token not in source:
+                errors.append(f"{filename}: missing {token}")
     if not re.search(r'<html\s+lang="en-IN"', source, re.I):
         errors.append(f"{filename}: missing lang=en-IN")
     if not re.search(r'<link\s+[^>]*rel="canonical"', source, re.I):
@@ -50,6 +67,12 @@ for filename in files:
     canonicals[canonical] = filename
     if len(re.findall(r"<h1\b", source, re.I)) != 1:
         errors.append(f"{filename}: expected exactly one static h1")
+
+with (ROOT / 'data/properties.csv').open() as inventory:
+    for item in csv.DictReader(inventory):
+        filename = f"property-{item['id']}.html"
+        if filename in files and (item['status'].lower() != 'active' or item['approval_status'].lower() != 'approved'):
+            errors.append(f"{filename}: inactive or unapproved listing in sitemap")
 
 # Operational and legacy pages must never become indexable accidentally.
 for filename in INDEXABLE_DYNAMIC_TEMPLATES:

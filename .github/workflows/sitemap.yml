@@ -8,6 +8,8 @@ on:
       - 'data/site-config.json'
       - 'data/sitemap-config.json'
       - 'data/properties.csv'
+      - 'data/mansarovar-guides.txt'
+      - 'scripts/mansarovar.py'
       - 'scripts/generate-sitemap.mjs'
       - 'scripts/prerender-kukas-rentals.py'
       - 'scripts/sync-food-topbar.py'
@@ -28,6 +30,9 @@ jobs:
 
       - name: Refresh Kukas rental landing pages
         run: python3 scripts/prerender-kukas-rentals.py
+
+      - name: Refresh Mansarovar rental guides
+        run: python3 scripts/mansarovar.py
 
       - name: Generate sitemap.xml
         run: node scripts/generate-sitemap.mjs

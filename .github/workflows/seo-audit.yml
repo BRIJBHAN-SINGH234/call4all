@@ -1,0 +1,17 @@
+name: Weekly SEO audit
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 2 * * 1' # Monday 08:00 IST
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/audit-seo.py
+      - name: Verify generated guides
+        run: |
+          python3 scripts/mansarovar.py
+          test -z "$(git status --porcelain -- 'rooms-flats-mansarovar-*.html')"
