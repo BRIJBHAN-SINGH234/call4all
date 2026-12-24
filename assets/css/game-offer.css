@@ -113,3 +113,11 @@
   .game-prizes { position:static; width:200px; align-self:center; margin:0 0 8px }
   .game-offer .offer-info { padding-inline:10px }
 }
+
+.game-offer h2 strong { font-size:1.35em; letter-spacing:-.06em }
+.offer-links { display:flex; flex-wrap:wrap; align-items:center; gap:4px 18px }
+.game-offer .offer-links .offer-info { padding-inline:0 }
+@media(max-width:520px) {
+  .offer-links { justify-content:center }
+  .offer-links > a:first-child { width:100%; justify-content:center }
+}
