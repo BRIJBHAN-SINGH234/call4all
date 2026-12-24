@@ -42,10 +42,11 @@
 </style>
 <style>.tiffin-menu-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}</style>
 <meta name="format-detection" content="telephone=yes">
+<link rel="stylesheet" href="assets/css/food-cart.css">
 </head>
 <body data-page="tiffin">
 <!-- Call4Thali topbar -->
-<aside class="c4a-food-topbar" aria-label="Tiffin and food ordering"><div class="c4a-food-topbar-inner"><div class="c4a-food-topbar-copy"><a href="tiffin-center-kukas.html">Call4Thali · Tiffin &amp; Khana</a><span>Vegetarian meals · Kukas &amp; nearby areas</span></div><div class="c4a-food-topbar-actions"><a href="tiffin-center-kukas.html">Menu dekhein</a><a class="c4a-food-order" href="https://wa.me/917737353588?text=Hello%20Call4All%2C%20mujhe%20tiffin%20ya%20khana%20order%20karna%20hai.%20Please%20menu%20aur%20delivery%20confirm%20karein." target="_blank" rel="noopener">Order on WhatsApp</a></div></div></aside>
+<aside class="c4a-food-topbar" aria-label="Tiffin and food ordering"><div class="c4a-food-topbar-inner"><div class="c4a-food-topbar-copy"><a href="tiffin-center-kukas.html">Call4Thali · Tiffin &amp; Khana</a><span>Vegetarian meals · Kukas &amp; nearby areas</span></div><div class="c4a-food-topbar-actions"><a href="tiffin-center-kukas.html">Menu dekhein</a><a class="c4a-food-order" data-view-cart href="food-cart.html">View Cart</a></div></div></aside>
 <!-- /Call4Thali topbar -->
 <div id="site-header"></div>
 
@@ -55,7 +56,7 @@
     <h1>Call4Thali: Veg Thali in Kukas</h1>
     <p>Fresh vegetarian thali for lunch and dinner in Kukas, Jaipur. Choose packed thali or full table service with dal, sabji, chapati, rice and delicious upgrades.</p>
     <span class="tiffin-price-pill">Starting Rs 49 | Call4Thali Special Rs 179</span>
-    <div class="tiffin-actions"><a class="btn btn-accent" href="tel:+917737353588">Call to Order</a><a class="btn btn-outline" href="https://wa.me/917737353588?text=Hello%20Call4All%2C%20mujhe%20Kukas%20mein%20tiffin%20ya%20packed%20thali%20order%20karni%20hai." target="_blank" rel="noopener">Order on WhatsApp</a></div>
+    <div class="tiffin-actions"><a class="btn btn-accent" href="#restaurant-menu">Browse Food Menu</a><a class="btn btn-outline" data-view-cart href="food-cart.html">View Cart</a></div>
   </div>
 </header>
 
@@ -85,13 +86,14 @@
     <details><summary>What food is included in a home-style thali?</summary><p>A typical menu may include chapati, seasonal sabji, dal, rice, raita, papad, achar, chutney or salad. Exact contents rotate and should be confirmed on the day of order.</p></details>
     <details><summary>Can I order office or group packed meals?</summary><p>Yes. Office meetings, resort teams, factory staff and small groups can request packed meals. Advance notice is recommended for larger quantities.</p></details>
     <details><summary>Do you provide bulk meals for hotel event teams in Kukas?</summary><p>Yes. Packed breakfast, lunch, dinner and late-night meals can be arranged for decorators, banquet helpers, security, valet teams, drivers, housekeeping, loaders and other event crews. A special basic meal offer starts at Rs 60 per person for a minimum of 50 advance-booked meals, subject to final menu and delivery confirmation.</p></details>
-    <details><summary>How do I order tiffin from Call4All?</summary><p>Call +91 7737353588 or WhatsApp your Kukas location, meal type, quantity, preferred time and budget. Availability and final price will be confirmed before the order.</p></details>
+    <details><summary>How do I order tiffin from Call4All?</summary><p>Add items to your cart, review the total with 5% GST, then share the order on WhatsApp with your location and preferred time. Availability and final price will be confirmed before the order.</p></details>
   </section>
 </main>
 
 <section class="booking-section" id="book"><div id="bookingFormSlot"></div></section>
 <div id="site-footer"></div><div id="site-floating"></div>
-<script src="assets/js/icons.js"></script><script src="assets/js/site.js"></script><script src="assets/js/booking.js"></script><script src="assets/js/tiffin-menu.js"></script><script src="assets/js/food-menu-public.js"></script>
+<script src="assets/js/icons.js"></script><a class="cart-dock" data-view-cart href="food-cart.html" aria-live="polite" hidden>View Cart</a>
+<script src="assets/js/food-cart.js"></script><script src="assets/js/site.js"></script><script src="assets/js/booking.js"></script><script src="assets/js/tiffin-menu.js"></script><script src="assets/js/food-menu-public.js"></script>
 <script>document.addEventListener('DOMContentLoaded',()=>{const slot=document.getElementById('bookingFormSlot');if(slot)slot.innerHTML=renderBookingForm({service:'Tiffin Center & Packed Thali'});if(typeof initBookingForm==='function')initBookingForm()});</script>
 </body>
 </html>

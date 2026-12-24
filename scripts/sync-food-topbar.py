@@ -17,7 +17,8 @@ def public_page(path, source):
 count = 0
 for path in ROOT.glob('*.html'):
     source = path.read_text()
-    if not public_page(path, source):
+    # Menu and cart pages manage their own checkout links.
+    if 'assets/js/food-cart.js' in source or not public_page(path, source):
         continue
     source = re.sub(r'\s*<!-- Call4Thali topbar -->.*?<!-- /Call4Thali topbar -->', '', source, flags=re.S)
     updated = re.sub(r'(<body\b[^>]*>)', lambda m: m[0] + '\n' + BANNER, source, count=1, flags=re.I)

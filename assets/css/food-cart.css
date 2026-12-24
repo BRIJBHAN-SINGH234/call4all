@@ -1,0 +1,36 @@
+.food-add, .cart-dock, .cart-checkout {
+  display:inline-block; background:#166443; color:white; font:inherit; font-weight:700;
+  padding:10px 14px; border:0; border-radius:10px; cursor:pointer; text-decoration:none;
+}
+.food-add:hover, .cart-dock:hover, .cart-checkout:hover { background:#104d33; color:white }
+.food-options { display:flex; gap:6px; flex-wrap:wrap; margin-top:auto }
+.food-options button { flex:1; white-space:nowrap; padding:10px 7px; font-size:14px }
+.cart-dock {
+  position:fixed; bottom:calc(18px + env(safe-area-inset-bottom)); left:16px; z-index:1000;
+  padding:14px 22px; box-shadow:0 5px 20px #102d2540; border-radius:30px;
+}
+.cart-dock[hidden] { display:none }
+.cart-page { background:#fffaf0 }
+.cart-sheet {
+  max-width:650px; margin:5vh auto; padding:clamp(16px,4vw,34px); background:white;
+  border:1px solid #eadfca; border-radius:18px; font-variant-numeric:tabular-nums;
+}
+.cart-sheet h1 { margin:18px 0 8px }
+.cart-line { display:grid; grid-template-columns:1fr auto; gap:12px; padding:20px 0; border-top:1px solid #eee }
+.cart-line h2 { margin:0; font-size:18px; overflow-wrap:anywhere }
+.cart-controls { grid-column:1/-1; display:flex; align-items:center; gap:14px }
+.cart-controls button {
+  background:#f0f7f3; color:#166443; font-size:20px; border:none; border-radius:9px;
+  min-width:40px; min-height:40px; cursor:pointer;
+}
+.cart-controls button:disabled { opacity:.45; cursor:default }
+.cart-controls button:last-child { margin-left:auto; font-size:14px; background:none; color:#ae3524 }
+.cart-bill { background:#fff8e9; border-radius:12px; padding:14px 18px }
+.cart-bill div { display:flex; justify-content:space-between; padding:4px 0 }
+.cart-bill div:last-child { border-top:1px solid #eadfca; margin-top:8px; padding-top:12px; font-size:21px; font-weight:bold }
+.cart-sheet p { font-size:14px; margin:16px 0 }
+.cart-checkout { display:block; text-align:center; padding:14px }
+@media(max-width:480px) {
+  #restaurant-menu .full-food-menu { grid-template-columns:1fr }
+  .cart-sheet { margin:12px }
+}
