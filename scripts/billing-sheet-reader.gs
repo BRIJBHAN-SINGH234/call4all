@@ -146,7 +146,7 @@ function gameBill_(token, id) {
 function gameRequest_(body) {
   const staff = ['issue','lookup','redeem'].includes(body.op);
   if (staff && !billingArchiveAuthorized_(body.githubToken)) return {error:'Billing access required.'};
-  if (!staff && !['open','round'].includes(body.op)) return {error:'Invalid game action.'};
+  if (!staff && !['open','round','spin'].includes(body.op)) return {error:'Invalid game action.'};
   const store = PropertiesService.getScriptProperties();
   const id = String(body.id || '').toUpperCase();
   const issue = body.op === 'issue';
@@ -181,7 +181,7 @@ function gameRequest_(body) {
     if (!game && issue) {
       if (!bill.generated_at || bill.generated_at * 1000 + gameLifetime <= now) return invalid;
       const uid = () => Utilities.getUuid().replace(/-/g,'');
-      game = {id:uid().slice(0,12).toUpperCase(), secret:uid(), bill:bill.id, amount:bill.total_cents,
+      game = {cashback:true, id:uid().slice(0,12).toUpperCase(), secret:uid(), bill:bill.id, amount:bill.total_cents,
         created:now, expires:now + gameLifetime, results:[]};
       if (store.getProperty(gamePrefix + game.id)) return {error:'Please retry.'};
       store.setProperty(gamePrefix + game.id, JSON.stringify(game));
@@ -195,18 +195,31 @@ function gameRequest_(body) {
         if (game.results.length === gameTypes.length) {
           game.completed = now;
           game.expires = now + gameLifetime;
-          game.coupon = 'C4F-' + Utilities.getUuid().slice(0,8).toUpperCase();
+          if (!game.cashback) game.coupon = 'C4F-' + Utilities.getUuid().slice(0,8).toUpperCase();
         }
         store.setProperty(gamePrefix + game.id, JSON.stringify(game));
       } else if (!(body.index < game.results.length)) return {error:'Round invalid. Reload game.'};
     }
+    if (body.op === 'spin' && !game.coupon) {
+      if (!game.cashback || game.results.length !== gameTypes.length || !game.results.every(r => r.won)) {
+        return {error:'Win all five games to spin.'};
+      }
+      // Only the first spin draws a result. Retries return the saved outcome.
+      game.percent = 20 * (1 + Math.floor(Math.random() * 5));
+      game.refund = Math.max(0, Math.min(game.amount - 100, Math.round(game.amount * game.percent / 100)));
+      game.coupon = 'C4F-' + Utilities.getUuid().slice(0,8).toUpperCase();
+      store.setProperty(gamePrefix + game.id, JSON.stringify(game));
+    }
     if (body.op === 'redeem') {
+      if (game.cashback && body.refund !== game.refund) return {error:'Verify the cashback amount first.'};
       if (!game.coupon || game.coupon !== body.coupon || game.redeemed) return {error:'Coupon invalid or already used.'};
       game.redeemed = now;
       store.setProperty(gamePrefix + game.id, JSON.stringify(game));
     }
     return {ok:true, id:game.id, results:game.results, expires:game.expires, coupon:game.coupon,
-      percent:game.coupon ? 20 : 0, redeemed:game.redeemed, trip:game.amount > 70000,
+      cashback:!!game.cashback, refund:game.refund, amount:game.amount,
+      percent:game.percent || (game.coupon ? 20 : 0), redeemed:game.redeemed,
+      trip:game.cashback ? game.amount >= 70000 : game.amount > 70000,
       ...(staff ? {billNo:bill.bill_no, paidAt:game.created, secret:game.secret} : {})};
   } finally { lock.releaseLock(); }
 }

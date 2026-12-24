@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the ₹1 Food Order Offer Works | Call4Food Kukas</title>
+<meta name="description" content="Win all five games to spin for 20% to 100% cashback on your paid Call4Food bill, leaving at least ₹1 to pay. Get a free weekend trip on bills of ₹700 or more.">
+<link rel="canonical" href="https://call4all.co.in/food-offer.html">
+<meta property="og:title" content="Could your Call4Food order cost just ₹1?">
+<meta property="og:description" content="Pay first, win five games and spin for cashback on that order. Paid food bills of ₹700 or more also qualify for a free weekend trip.">
+<meta property="og:image" content="https://call4all.co.in/assets/uploads/call4food-kukas.webp">
+<meta property="og:url" content="https://call4all.co.in/food-offer.html">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/food-offer.css">
+<script src="assets/js/icons.js" defer></script>
+<script src="assets/js/site.js" defer></script>
+</head>
+<body data-page="food-offer">
+<div id="site-header"></div>
+<main class="food-deal" id="publicContentGuide">
+  <section class="deal-hero">
+    <div>
+      <small>Call4Food · Kukas, Jaipur</small>
+      <h1>Your order could cost just <em>₹1</em></h1>
+      <p>Pay for your food, win all five games and spin for <strong>20% to 100% cashback</strong> on that same order.</p>
+      <p>Even on a 100% spin, you pay ₹1. We refund the rest.</p>
+      <a class="deal-button" href="tiffin-center-kukas.html#restaurant-menu">Order food →</a>
+      <a class="deal-more" href="#calculator">Calculate cashback</a>
+    </div>
+    <img src="assets/uploads/call4food-kukas.webp" width="1774" height="887" alt="Pizza, noodles, masala dosa and a burger from the Call4Food menu" data-no-lightbox>
+  </section>
+  <section class="deal-steps">
+    <h2>How to get cashback</h2>
+    <ol>
+      <li><h3>Order and pay</h3>Choose your food and pay the full bill. Keep your bill number.</li>
+      <li><h3>Open your Game Table</h3>Once staff confirms payment, they’ll send you a private WhatsApp link with your Game ID.</li>
+      <li><h3>Win all five games</h3>You have three minutes per game. Win all five to unlock one spin. A lower score earns no cashback.</li>
+      <li><h3>Claim your refund</h3>Spin once and show staff your Game ID and result within five days. Staff verifies the bill and returns the cashback on this order.</li>
+    </ol>
+  </section>
+  <section id="calculator" class="deal-calc">
+    <div>
+      <small>Try an example</small>
+      <h2>What would you get back?</h2>
+      <p>Enter your final paid bill, including GST, and select a possible spin result.</p>
+      <label for="paidBill">Amount paid (₹)</label>
+      <input id="paidBill" type="number" inputmode="decimal" min="1" step="0.01" value="700" required>
+      <fieldset><legend>Spin result</legend>
+        <label><input type="radio" name="spin" value="20">20%</label>
+        <label><input type="radio" name="spin" value="40">40%</label>
+        <label><input type="radio" name="spin" value="60">60%</label>
+        <label><input type="radio" name="spin" value="80">80%</label>
+        <label><input type="radio" name="spin" value="100" checked>100%</label>
+      </fieldset>
+    </div>
+    <div class="deal-receipt" aria-live="polite">
+      <small>Example only</small>
+      <p>Paid bill <b id="paid">₹700</b></p>
+      <p>Cashback <b id="refund">₹699</b></p>
+      <p class="deal-total">Your final cost <b id="cost">₹1</b></p>
+      <strong id="eligibility">Free weekend trip included</strong>
+      <p id="limit">Cashback is capped at your paid bill minus ₹1.</p>
+    </div>
+  </section>
+  <section class="deal-trip">
+    <img loading="lazy" src="assets/uploads/weekend-crew/weekend-crew-01.webp" alt="Weekend Crew outing in Rajasthan" data-no-lightbox>
+    <div>
+      <small>Weekend Crew</small>
+      <h2>Spend ₹700 or more and get a free weekend trip</h2>
+      <p>Your paid bill before cashback determines eligibility. You keep the trip even if you lose a game or your refund brings your final cost down to ₹1.</p>
+      <p>For example, a ₹700 paid bill and a 100% spin give you ₹699 back <strong>and</strong> a free trip.</p>
+      <a class="deal-button" href="weekend-treks-jaipur-rajasthan.html#trip-offer">Claim your trip →</a>
+    </div>
+  </section>
+  <section class="deal-questions">
+    <h2>Before you play</h2>
+    <details><summary>Do I pay ₹1 at checkout?</summary><p>You pay the full bill first. The ₹1 final cost applies after a winning 100% spin and refund. For example, a 40% spin on a ₹500 bill returns ₹200, leaving a final cost of ₹300.</p></details>
+    <details><summary>Can I spin again or use the reward on another order?</summary><p>Each paid bill has one Game Table. A winning table gets one spin. The result applies only to the bill linked to that Game ID. Reopening the link shows the saved result.</p></details>
+    <details><summary>How long do I have?</summary><p>Finish your games within five days of receiving the link. Spin and claim your refund within five days of finishing. Game records are deleted after expiry.</p></details>
+    <details><summary>What if I haven’t received my link?</summary><p>Contact Call4Food with your bill number. Keep your private game link to yourself.</p></details>
+    <a class="deal-button" href="https://wa.me/917737353588?text=Hello%20Call4Food%2C%20I%20need%20help%20with%20the%20food%20offer.%20My%20bill%20number%20is%20" rel="noopener" target="_blank">Ask Call4Food on WhatsApp →</a>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script>
+const amount = document.getElementById('paidBill');
+const format = paise => '₹' + (paise / 100).toLocaleString('en-IN', {maximumFractionDigits:2});
+function calculate() {
+  const paid = Math.round(amount.valueAsNumber * 100);
+  const valid = amount.validity.valid && Number.isSafeInteger(paid * 100);
+  const percent = Number(document.querySelector('input[name=spin]:checked').value);
+  const refund = Math.min(paid - 100, Math.round(paid * percent / 100));
+  for (const [id,value] of Object.entries({paid,refund,cost:paid-refund})) {
+    document.getElementById(id).textContent = valid ? format(value) : '—';
+  }
+  document.getElementById('eligibility').textContent = !valid ? 'Enter a valid bill of ₹1 or more.' :
+    paid >= 70000 ? 'Free weekend trip included' : 'Free trip starts at ₹700';
+}
+document.getElementById('calculator').addEventListener('input', calculate);
+calculate();
+</script>
+</body>
+</html>

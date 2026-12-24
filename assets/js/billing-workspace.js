@@ -202,7 +202,7 @@ function updateGameButton(b) {
   const eligible = API.isCSV?.() && b.kind === 'food' && b.id && b.status === 'generated' &&
     !b.dirty && !b.conflict && !b.queuedAt && !cancelling.has(b.key) && totals(b).total > 0;
   $('gameAction').hidden = !eligible;
-  $('gameTrip').hidden = !eligible || totals(b).total <= 70000;
+  $('gameTrip').hidden = !eligible || totals(b).total < 70000;
   if (activeGameBill && (!eligible || activeGameBill !== b.id)) gameDialog.close();
 }
 function openGameDialog(b) {
@@ -238,7 +238,7 @@ async function gameRequest(op) {
   $('generateGame').disabled = $('lookupGame').disabled = true;
   try {
     const data = op === 'issue' ? {op,billId:b.id,version:b.version,amount:totals(b).total,paid:true}
-      : {op,id,coupon:displayedGame?.coupon};
+      : {op,id,coupon:displayedGame?.coupon,refund:displayedGame?.refund};
     const game = await API.request('/game',{method:'POST',token:session.token,data});
     if (seq !== gameRequestNumber || !gameDialog.open) return;
     displayedGame = game;
@@ -247,13 +247,26 @@ async function gameRequest(op) {
     $('gameLink').value = url.href;
     const phone = String(b?.phone || '').replace(/\D/g,'');
     const target = phone.length === 10 ? '91'+phone : phone;
-    const message = 'Call4Food · Game ID '+game.id+'\n5 games complete karein aur 20% coupon paayein.\n'+url.href+
-      (game.trip ? '\nAapke paid food bill par free weekend trip bhi hai!' : '');
+    const message = 'Call4Food · Game ID '+game.id+'\n'+(game.cashback
+      ? 'Win all 5 games to spin for 20% to 100% cashback on this bill. Minimum final cost ₹1.'
+      : 'Complete all 5 games for a 20% coupon.')+'\n'+url.href+
+      (game.trip ? '\nYour bill also qualifies for a free weekend trip!' : '');
+    const won = game.results.filter(x=>x.won).length;
+    let reward = 'Game in progress';
+    if (game.cashback && game.results.length === 5) {
+      reward = won === 5 ? 'Spin pending' : 'No cashback';
+    }
+    if (game.coupon) {
+      reward = game.cashback
+        ? game.percent+'% spin · Refund '+money(game.refund)+' on '+money(game.amount)+' · '+game.coupon+(game.redeemed?' · Refunded':' · Pending verification')
+        : '20% next-order coupon · '+game.coupon+(game.redeemed?' · Used':' · Available');
+    }
+    $('redeemGame').textContent = game.cashback ? 'Mark refund paid' : 'Mark coupon used';
     $('gameWhatsApp').href = 'https://wa.me/'+target+'?text='+encodeURIComponent(message);
     $('gameResult').textContent = [
       game.billNo+' · Game ID '+game.id,
       'Rounds '+game.results.length+'/5 · Won '+game.results.filter(x=>x.won).length+'/5',
-      game.coupon ? game.percent+'% OFF · '+game.coupon+(game.redeemed?' · Used':' · Available') : 'Coupon pending',
+      reward,
       game.trip ? 'Free weekend trip eligible' : '',
       'Expires '+new Date(game.expires).toLocaleString('en-IN')
     ].filter(Boolean).join('\n');
@@ -276,7 +289,7 @@ $('gamePaid').onchange = () => $('generateGame').disabled = !$('gamePaid').check
 $('generateGame').onclick = () => gameRequest('issue');
 $('lookupGame').onclick = () => { displayedGame = null; $('gameDetails').hidden = true; gameRequest('lookup'); };
 $('refreshGame').onclick = () => gameRequest('lookup');
-$('redeemGame').onclick = () => { if (confirm('20% coupon apply kar diya? Mark as used?')) gameRequest('redeem'); };
+$('redeemGame').onclick = () => { if (confirm(displayedGame?.cashback ? 'Have you verified the game and returned '+money(displayedGame.refund)+' for '+displayedGame.billNo+'? This records a manual refund only.' : 'Mark coupon used?')) gameRequest('redeem'); };
 $('copyGame').onclick = async () => {
   try { await navigator.clipboard.writeText($('gameLink').value); $('gameStatus').textContent='Link copied'; }
   catch { $('gameLink').select(); $('gameStatus').textContent='Selected link ko copy karein.'; }

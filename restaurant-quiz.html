@@ -97,10 +97,10 @@ canvas{display:block;width:min(100%,470px);height:auto;aspect-ratio:1;touch-acti
 .wheel-panel{width:min(480px,100%);padding:27px;background:var(--paper);border-radius:8px;text-align:center;box-shadow:0 24px 80px #0004}
 .wheel-panel h2{font:32px/1.1 Georgia,"Times New Roman",serif;margin:0 0 7px}
 .wheel-panel>p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
-.wheel{position:relative;width:250px;aspect-ratio:1;margin:21px auto 18px;border:7px solid white;border-radius:50%;box-shadow:0 8px 20px #1d302b22;background:conic-gradient(from -45deg,var(--coral) 0 25%,#e6b546 25% 50%,#61a989 50% 75%,var(--green) 75% 100%);transition:transform 4s cubic-bezier(.12,.72,.12,1)}
-.wheel-label{position:absolute;width:auto;margin:0;font-weight:950;font-size:15px;color:#fff;text-shadow:0 1px 3px #0005}
-.wheel-label:nth-child(1){top:19px;left:50%;transform:translateX(-50%)}.wheel-label:nth-child(2){top:50%;right:17px;transform:translateY(-50%)}.wheel-label:nth-child(3){bottom:19px;left:50%;transform:translateX(-50%)}.wheel-label:nth-child(4){top:50%;left:17px;transform:translateY(-50%)}
-.wheel-pointer{position:absolute;top:-13px;left:calc(50% - 10px);z-index:1;border-left:10px solid transparent;border-right:10px solid transparent;border-top:22px solid var(--ink)}
+.wheel{width:min(250px,100%);aspect-ratio:1;border:6px solid white;border-radius:50%;position:relative;box-shadow:0 8px 20px #1d302b22;background:conic-gradient(from -36deg,#993a27 0 20%,#83520c 20% 40%,#126353 40% 60%,#335484 60% 80%,#603c88 80%);transition:transform 3s cubic-bezier(.16,.72,.25,1)}
+.wheel-wrap{position:relative;margin:24px auto 16px;width:min(250px,100%)}
+.wheel-wrap:before{content:"";position:absolute;top:-9px;left:calc(50% - 12px);z-index:1;border-inline:12px solid transparent;border-top:24px solid var(--ink)}
+.wheel-label{position:absolute;inset:0;text-align:center;padding-top:12%;font-weight:850;font-size:17px;color:#fff;transform:rotate(var(--angle))}
 .reward{display:none;margin:14px 0;padding:14px;background:var(--lime);font-size:14px;font-weight:800}
 .reward strong{display:block;font:38px/1 Georgia,"Times New Roman",serif;margin-bottom:5px}
 .terms{margin-top:14px!important;font-size:11px!important}
@@ -143,18 +143,20 @@ canvas{display:block;width:min(100%,470px);height:auto;aspect-ratio:1;touch-acti
 </main>
 <section class="start-screen" id="startScreen" aria-modal="true" role="dialog" aria-labelledby="startTitle">
   <div class="start-panel"><span class="eyebrow">5 games · 3 minutes each</span>
-    <h2 id="startTitle">5 games, 20% OFF</h2>
+    <h2 id="startTitle">Your Game Table</h2>
     <p id="gameMessage" role="status"></p>
-    <p>Har game mein 3 galtiyon ya time up par round khatam. Paanchon complete karo aur agle food order par 20% coupon paao. Score aur coupon 5 din baad delete ho jaayenge.</p>
-    <button class="action" id="startButton" disabled>Link check karein</button>
-    <p><a href="tiffin-center-kukas.html#restaurant-menu">Food menu dekhein</a></p>
+    <p id="gameTerms">Each game ends after three mistakes or three minutes.</p>
+    <button class="action" id="startButton" disabled>Check link</button>
+    <p><a href="food-offer.html">How the ₹1 offer works</a></p>
   </div>
 </section>
 <section class="wheel-dialog" id="wheelDialog" aria-modal="true" role="dialog" aria-labelledby="wheelTitle">
-  <div class="wheel-panel"><span class="eyebrow">Paanch skill rounds complete</span><h2 id="wheelTitle">20% OFF pakka!</h2><p>Wheel sirf coupon reveal karta hai. Discount fixed hai.</p>
-    <div class="wheel" id="wheel" aria-label="Fixed 20% discount"><span class="wheel-label">20%</span><span class="wheel-label">20%</span><span class="wheel-label">20%</span><span class="wheel-label">20%</span></div>
-    <button class="action" id="spinButton">Spin &amp; reveal</button><div class="reward" id="reward" aria-live="polite"></div>
-    <p class="terms">Agla food bill banne se pehle staff ko Game ID aur coupon dikhayein. Ek baar use karein.</p>
+  <div class="wheel-panel"><span class="eyebrow">Five games won</span>
+    <h2 id="wheelTitle">Spin for cashback</h2><p>One spin on this paid bill. Your minimum final cost is ₹1.</p>
+    <div class="wheel-wrap"><div class="wheel" id="wheel"><span class="wheel-label" style="--angle:0deg">20%</span><span class="wheel-label" style="--angle:72deg">40%</span><span class="wheel-label" style="--angle:144deg">60%</span><span class="wheel-label" style="--angle:216deg">80%</span><span class="wheel-label" style="--angle:288deg">100%</span></div></div>
+    <button class="action" id="spinButton">Spin now</button>
+    <div class="reward" id="reward" aria-live="polite"></div>
+    <p class="terms">Show staff your Game ID and result to claim your refund within five days of completing the games.</p>
   </div>
 </section>
 <section id="results" class="results" hidden aria-labelledby="resultTitle"></section>
@@ -171,6 +173,7 @@ canvas{display:block;width:min(100%,470px);height:auto;aspect-ratio:1;touch-acti
   let state=null,timers=[],clock,live=null,spinning=false;
   function rand(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
   function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+  const rupees = paise => '₹'+(paise/100).toLocaleString('en-IN',{maximumFractionDigits:2});
   const link = new URLSearchParams(location.hash.slice(1));
   try { localStorage.removeItem('call4thali-skill-v4'); } catch {}
   const id = link.get('id'), secret = link.get('key');
@@ -209,8 +212,11 @@ canvas{display:block;width:min(100%,470px);height:auto;aspect-ratio:1;touch-acti
     $('gameMessage').textContent='Game ID check ho rahi hai…';
     try {
       restore(await request('open'));
-      $('gameMessage').textContent='Game ID '+id+' · '+expiry()+' tak. '+(game.trip?'Aapke paid food bill par free weekend trip bhi hai!':'');
-      button.textContent = game.coupon?'Result dekhein':state.round?'Game jaari rakhein':'Challenge shuru karein';
+      $('gameMessage').textContent='Game ID '+id+' · Expires '+expiry()+(game.trip?' · Free weekend trip included':'');
+      $('gameTerms').textContent=game.cashback
+        ? 'Win all five games to spin for 20% to 100% cashback on this order. You pay at least ₹1. Three mistakes or a timeout ends a round.'
+        : 'Complete five games for a 20% coupon on your next order.';
+      button.textContent = state.round===COUNT?'View result':state.round?'Continue':'Start challenge';
       button.onclick=begin;
     } catch {
       $('gameMessage').textContent='Link verify nahi hua. Internet check karein ya staff se valid link maangein.';
@@ -275,18 +281,33 @@ canvas{display:block;width:min(100%,470px);height:auto;aspect-ratio:1;touch-acti
   function renderResults(){
     clearTasks();clearInterval(clock);document.querySelector('main').hidden=true;const out=$('results');out.hidden=false;
     const wins=state.results.filter(r=>r.won).length;
-    out.innerHTML=`<span class="eyebrow">Final score</span><h1 id="resultTitle">${wins===COUNT?'Congratulations!':'Paanchon games complete!'}</h1><div class="score">${wins} / ${COUNT}</div><p>Aapne ${COUNT} mein se ${wins} games jeete.</p><ol class="result-games">${state.results.map(r=>`<li>${NAMES[r.type]} — ${r.won?'Jeete ✓':'Haare'}</li>`).join('')}</ol><div id="resultOffer"></div><h2>Call4All services</h2><p>Car rental, bike rental ya room rent chahiye?</p><div class="service-links"><a href="car-rental-kukas.html">Car rental</a><a id="bikeService" target="_blank" rel="noopener">Bike rental</a><a href="room-rent-kukas-jaipur.html">Room rent</a></div>`;
-    $('bikeService').href='https://wa.me/917737353588?text='+encodeURIComponent('Hello Call4All, mujhe bike rental chahiye.');
+    out.innerHTML=`<span class="eyebrow">Final score</span><h1 id="resultTitle">${wins===COUNT?'You won!':'Game complete'}</h1><div class="score">${wins} / ${COUNT}</div><ol class="result-games">${state.results.map(r=>`<li>${NAMES[r.type]} — ${r.won?'Won ✓':'Lost'}</li>`).join('')}</ol><div id="resultOffer"></div>`;
     const offer=$('resultOffer');
     const note=document.createElement('p');
-    note.textContent='Game ID '+game.id+' · '+expiry()+' tak'+(game.trip?' · Free weekend trip eligible':'');
+    note.textContent='Game ID '+game.id+' · Expires '+expiry();
     offer.append(note);
-    const button=document.createElement('button');
-    button.className='action';
-    button.textContent=game.redeemed?'20% coupon use ho chuka hai':'20% coupon dekhein';
-    button.disabled=!!game.redeemed;
-    button.onclick=()=>{ $('wheelDialog').classList.add('open'); $('spinButton').focus(); };
-    offer.append(button);
+    if (game.trip) {
+      const trip=document.createElement('a');
+      trip.href='weekend-treks-jaipur-rajasthan.html#trip-offer';
+      trip.textContent='Claim your free weekend trip →';
+      offer.append(trip);
+    }
+    const reward=document.createElement('p');
+    reward.className='coupon';
+    if (!game.cashback) {
+      reward.textContent='20% next-order coupon · '+game.coupon+(game.redeemed?' · Used':'');
+    } else if (wins!==COUNT) {
+      reward.textContent='No cashback this time. All five games must be won to spin.';
+    } else if (game.coupon) {
+      reward.textContent=refundMessage();
+    } else {
+      const button=document.createElement('button');
+      button.className='action';
+      button.textContent='Spin for cashback';
+      button.onclick=()=>{ $('wheelDialog').classList.add('open'); $('spinButton').focus(); };
+      reward.append(button);
+    }
+    offer.append(reward);
     out.scrollIntoView({block:'start'});
   }
   function mazeRound(){
@@ -337,24 +358,42 @@ canvas{display:block;width:min(100%,470px);height:auto;aspect-ratio:1;touch-acti
     clearInterval(clock);
     clock=setInterval(tick,200);
   }
-  $('spinButton').onclick=()=>{
-    if(!game?.coupon || spinning || game.redeemed)return;
+  function refundMessage() {
+    return game.percent+'% spin · '+rupees(game.refund)+' cashback on '+rupees(game.amount)+
+      ' · Final cost '+rupees(game.amount-game.refund)+' · '+game.coupon+
+      (game.redeemed?' · Refunded':' · Show staff your Game ID to claim.');
+  }
+  $('spinButton').onclick=async()=>{
+    if(spinning || !game?.cashback || game.coupon)return;
     spinning=true;
     $('spinButton').disabled=true;
-    const instant=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(!instant)$('wheel').style.transform='rotate(1800deg)';
-    setTimeout(()=>{
-      $('reward').style.display='block';
-      $('reward').textContent=game.percent+'% OFF · '+game.coupon+' · '+expiry()+' tak';
-      $('spinButton').textContent='Coupon ready';
-    },instant?0:4100);
+    $('backToScore').disabled=true;
+    $('spinButton').textContent='Saving spin…';
+    try {
+      const data=await request('spin');
+      if(!data.coupon || ![20,40,60,80,100].includes(data.percent))throw Error();
+      game=data;
+      const instant=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(!instant)$('wheel').style.transform='rotate('+(1800-(game.percent/20-1)*72)+'deg)';
+      setTimeout(()=>{
+        $('reward').style.display='block';
+        $('reward').textContent=refundMessage();
+        $('spinButton').textContent='Result saved';
+        $('backToScore').disabled=false;
+      },instant?0:3100);
+    } catch {
+      spinning=false;
+      $('spinButton').disabled=false;
+      $('backToScore').disabled=false;
+      $('spinButton').textContent='Retry spin';
+    }
   };
   document.querySelectorAll('[data-move]').forEach(b=>b.addEventListener('click',()=>move(Number(b.dataset.move))));
   document.addEventListener('keydown',e=>{if($('startScreen').style.display!=='none')return;const map={ArrowUp:0,w:0,ArrowRight:1,d:1,ArrowDown:2,s:2,ArrowLeft:3,a:3},key=e.key.length===1?e.key.toLowerCase():e.key;if(key in map){e.preventDefault();move(map[key])}});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state?.startedAt&&$('startScreen').style.display==='none'){if(state.round===COUNT&&!$('results').hidden)renderResults();else tick()}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state?.startedAt&&$('startScreen').style.display==='none'){if(state.round===COUNT&&!$('results').hidden&&!$('wheelDialog').classList.contains('open'))renderResults();else tick()}});
   window.addEventListener('pageshow',event=>{ if(event.persisted)location.reload(); });
   checkLink();
-  $('wheelDialog').querySelector('.wheel-panel').insertAdjacentHTML('beforeend','<button type="button" class="action" id="backToScore">Score par wapas</button>');
+  $('wheelDialog').querySelector('.wheel-panel').insertAdjacentHTML('beforeend','<button type="button" class="action" id="backToScore">Back to score</button>');
   $('backToScore').onclick=()=>{$('wheelDialog').classList.remove('open');renderResults()};
 })();
 </script>

@@ -10,7 +10,7 @@ BANNER = '''<!-- Call4Food topbar -->
 <!-- /Call4Food topbar -->'''
 
 def public_page(path, source):
-    return (path.name != 'index.html'
+    return (path.name not in ('index.html', 'food-offer.html')
             and 'assets/css/style.css' in source
             and not re.search(r'(?:admin|billing|^staff\.html$)', path.name)
             and not re.search(r'http-equiv=["\']refresh', source, re.I))

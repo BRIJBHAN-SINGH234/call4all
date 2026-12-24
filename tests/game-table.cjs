@@ -31,8 +31,25 @@ for(const bad of [{status:'draft'},{status:'cancelled'},{kind:'beverage'}]) {
   Object.assign(bill,original);
 }
 const first=call(issue);
-assert.equal(first.trip,false);
+assert.equal(first.trip,true);
 assert.equal(call(issue).id,first.id);
+const old = JSON.parse(records.get('game:'+first.id));
+delete old.cashback;
+records.set('game:'+first.id,JSON.stringify(old));
+for(const [index,type] of ['memory','maze','focus','tracking','target'].entries()){
+  call({op:'round',id:first.id,secret:first.secret,type,index,won:false});
+}
+const legacy=call({op:'open',id:first.id,secret:first.secret});
+assert.equal(legacy.percent,20);
+assert.equal(legacy.trip,false);
+bill.id=issue.billId='lost';
+bill.total_cents=issue.amount=69999;
+const lost=call(issue);
+assert.equal(lost.trip,false);
+for(const [index,type] of ['memory','maze','focus','tracking','target'].entries()){
+  call({op:'round',id:lost.id,secret:lost.secret,type,index,won:index!==2});
+}
+assert.ok(call({op:'spin',id:lost.id,secret:lost.secret}).error);
 bill.id=issue.billId='second';
 bill.total_cents=issue.amount=70001;
 const game=call(issue);
@@ -43,19 +60,45 @@ assert.ok(call({op:'lookup',id,secret}).error);
 assert.equal(call({op:'open',id,secret}).secret,undefined);
 const round={op:'round',id,secret,won:true};
 assert.ok(call({...round,type:'maze',index:3}).error);
+assert.ok(call({op:'spin',id,secret}).error);
+for(let slot=0;slot<5;slot++){
+  bill.id=issue.billId='slot'+slot;
+  bill.total_cents=issue.amount=70000;
+  const t=call(issue);
+  for(const [index,type] of ['memory','maze','focus','tracking','target'].entries()){
+    call({op:'round',id:t.id,secret:t.secret,type,index,won:true});
+  }
+  service.Math=Object.create(Math);
+  service.Math.random=()=>(slot+0.5)/5;
+  const reward=call({op:'spin',id:t.id,secret:t.secret});
+  assert.equal(reward.percent,(slot+1)*20);
+  assert.equal(reward.refund,Math.min(69900,(slot+1)*14000));
+  assert.ok(reward.trip);
+}
+bill.id=issue.billId='second';
+bill.total_cents=issue.amount=70001;
 now+=day;
 for(const [index,type] of ['memory','maze','focus','tracking','target'].entries()){
-  const input={...round,type,index,won:index%2===0,percent:100};
+  const input={...round,type,index,won:true,percent:100};
   const response=call(input);
   assert.equal(response.results.length,index+1);
-  assert.equal(response.percent,index===4?20:0);
+  assert.equal(response.percent,0);
   assert.deepEqual(call(input),response);
 }
 const lookup={op:'lookup',id,githubToken:'staff'};
+assert.equal(call(lookup).percent,0);
+service.Math=Object.create(Math);
+service.Math.random=()=>0.99;
+const spin={op:'spin',id,secret};
+const winner=call(spin);
+assert.equal(winner.percent,100);
+assert.equal(winner.refund,69901);
+service.Math.random=()=>0.01;
+assert.deepEqual(call(spin),winner);
 const result=call(lookup);
-assert.equal(result.results.filter(r=>r.won).length,3);
+assert.equal(result.results.filter(r=>r.won).length,5);
 assert.equal(result.expires,now+5*day);
-const redeem={...lookup,op:'redeem',coupon:result.coupon};
+const redeem={...lookup,op:'redeem',coupon:result.coupon,refund:result.refund};
 assert.ok(call({...redeem,coupon:'invalid'}).error);
 bill.status='cancelled';
 assert.ok(call(redeem).error);

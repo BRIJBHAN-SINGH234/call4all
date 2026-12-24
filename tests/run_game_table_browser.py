@@ -25,6 +25,18 @@ GithubFixture.fetch=async (url,opts)=>{
 };
 """
 TEST = """
+const promo=await frame('offer','food-offer.html');
+promo.style.width='360px';
+const doc=promo.contentDocument;
+assert(doc.documentElement.scrollWidth<=360,'mobile offer width');
+const amount=doc.querySelector('#paidBill');
+for(const [paid,rate,refund,cost,trip] of [[700,100,'₹699','₹1',true],[500,40,'₹200','₹300',false],[699.99,20,'₹140','₹559.99',false]]){
+  amount.value=paid;
+  doc.querySelector('input[value="'+rate+'"][name=spin]').click();
+  amount.dispatchEvent(new Event('input',{bubbles:true}));
+  assert(doc.querySelector('#refund').textContent===refund && doc.querySelector('#cost').textContent===cost,'cashback '+paid);
+  assert(doc.querySelector('#eligibility').textContent.includes('included')===trip,'trip '+paid);
+}
 await GithubFixture.setup();
 const a=(await frame('alice')).contentWindow, el=id=>a.document.getElementById(id);
 await login(a,'9000000001','password-a');
@@ -41,10 +53,10 @@ assert(id && !url.search && !url.href.includes('test-only'),'private link');
 el('gameDialog').close();
 const player=(await frame('play','restaurant-quiz.html'+url.hash)).contentWindow;
 const g=id=>player.document.getElementById(id);
-await wait(()=>g('startButton').textContent.includes('Challenge'),'link verified');
+await wait(()=>g('startButton').textContent.includes('Start challenge'),'link verified');
 g('startButton').click();
 for(let i=0;i<5;i++){
-  player.advance();
+  player.testWinRound();
   if(i<4){
     await wait(()=>g('roundLabel').textContent.includes('Game '+(i+1)+' / 5 complete') && g('playArea')?.querySelector('button')?.textContent.includes('shuru'),'end round '+i);
     g('playArea').querySelector('button').click();
@@ -53,13 +65,13 @@ for(let i=0;i<5;i++){
 await wait(()=>g('resultOffer')?.querySelector('button'),'result');
 g('resultOffer').querySelector('button').click();
 g('spinButton').click();
-await wait(()=>g('reward').textContent.includes('20% OFF'),'coupon');
+await wait(()=>g('reward').textContent.includes('cashback on'),'coupon');
 el('findGame').click();el('gameSearch').value=id;el('lookupGame').click();
-await wait(()=>el('gameResult').textContent.includes('20% OFF'),'admin lookup');
+await wait(()=>el('gameResult').textContent.includes('% spin'),'admin lookup');
 assert(el('gameResult').textContent.includes('Rounds 5/5'),'round count');
 a.confirm=()=>true;el('redeemGame').click();
-await wait(()=>el('gameResult').textContent.includes('Used'),'redeem');
-document.body.dataset.tests='PASS: payment gate, link, five rounds, coupon reveal, lookup, redemption';
+await wait(()=>el('gameResult').textContent.includes('Refunded'),'redeem');
+document.body.dataset.tests='PASS: mobile calculator, payment gate, link, five simulated wins, spin, lookup, refund status';
 }catch(e){document.body.dataset.tests='FAIL: '+e.message+' '+e.stack}
 })();</script>
 """
@@ -77,8 +89,12 @@ class Fixture(SimpleHTTPRequestHandler):
         elif self.path in ['/billing-workspace.html','/restaurant-quiz.html']:
             source=(ROOT/self.path[1:]).read_text().replace('<head>',"""<head><script>
             window.fetch=(...args)=>parent.GithubFixture.fetch(...args);
-            let offset=0;const now=Date.now;Date.now=()=>now()+offset;window.advance=()=>offset+=181000;
+
             </script>""")
+            if self.path=='/restaurant-quiz.html':
+                source=source.replace('  checkLink();','  window.testWinRound=finish; checkLink();')
+        elif self.path=='/food-offer.html':
+            source=(ROOT/'food-offer.html').read_text().replace('<script src=', '<script type="text/plain" src=')
         else:
             return super().do_GET()
         self.send_response(200)
