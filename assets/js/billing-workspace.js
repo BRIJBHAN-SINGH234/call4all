@@ -195,7 +195,94 @@ function renderPending(){
 }
 function renderConflict(){const b=current(),mount=$('conflict');mount.hidden=!b?.conflict;if(!b?.conflict)return;mount.innerHTML=`<strong>${safe(b.conflict)}</strong><div><button id="loadLatest" class="fb-btn">Latest server bill load karein</button><button id="copyDraft" class="fb-btn fb-btn-dark">Local changes ko naya draft banayein</button></div>`;$('loadLatest').onclick=async()=>{if(!confirm('Local unsaved changes replace honge. Latest server bill kholein?'))return;try{const remote=await API.request('/bills/'+b.id,{token:session.token});workspace.bills[b.key]=canonical(remote,b.key);if(remote.status!=='draft')setView(true,remote.id);persist();render()}catch(e){status(e.message)}};$('copyDraft').onclick=()=>{const copy={...JSON.parse(JSON.stringify(b)),key:API.uid(),id:null,bill_no:'Unsynced draft',status:'draft',created_at:API.now()/1000,version:0,baseVersion:0,generated_at:null,locked:false,dirty:true,conflict:null,comments:[],audit:[],creator_id:session.user.id,creator_name:session.user.name};delete copy.writeRequest;delete copy.generateAttempt;delete copy.createAttempted;delete copy.error;setView(false);$('historyView').hidden=true;workspace.bills[copy.key]=gstDraft(copy);workspace.active=copy.key;persist();render();schedule()}}
 function render(){$('pendingPanel').hidden=archive();const b=current(),form=$('customItemForm');if(form.dataset.billKey!==b?.key){form.reset();form.dataset.billKey=b?.key||''}renderPending();if(!b){$('editor').hidden=true;return}$('editor').hidden=false;for(const id of ['table','customer','phone']){$(id).value=b.kind==='beverage'?'':b[id]||'';$(id).closest('label').hidden=b.kind==='beverage'}$('pdfShareFallback').hidden=true;$('receiptTitle').textContent=b.kind==='beverage'?'Call4All Beverage Bill':'Call4Food Customer Bill';$('billNo').value=b.bill_no;$('discount').value=b.discount_cents/100;$('tax').value=b.tax_bps/100;$('tax').readOnly=b.kind==='food';$('billType').textContent=b.kind==='food'?'Food bill':'Beverages / snacks bill';renderConflict();renderCart();renderMenu();renderComments()}
-function renderCart(){const b=current();if(!b)return;const ro=locked(b)||generating.has(b.key)||!!b.queuedAt||!!b.generateAttempt,t=totals(b);$('billDetails').innerHTML=`<p><strong>${safe(b.bill_no)}</strong>${b.kind==='food'?' · '+safe(b.table?'Table '+b.table:'No table')+'<br>'+safe(b.customer):''}<br>Created by: <strong>${safe(b.creator_name)}</strong><br>Last updated by: ${safe(b.updater_name||b.creator_name)}<br>Created: ${date(b.created_at)}${b.generated_at?'<br>Generated: '+date(b.generated_at):''}${b.status==='cancelled'?'<br><strong>Cancelled Bill</strong>':''}</p>`;$('cartList').innerHTML=b.lines.length?b.lines.map((x,i)=>`<div class="fb-cart-row"><div><strong>${safe(x.name)}</strong><small>${safe(x.variant)} · ${money(x.price_cents)} × ${x.qty}</small></div><div class="fb-qty"><button data-index="${i}" data-delta="-1" ${ro?'disabled':''} aria-label="${safe(x.name)} quantity kam karein">−</button><b>${x.qty}</b><button data-index="${i}" data-delta="1" ${ro?'disabled':''} aria-label="${safe(x.name)} quantity badhayein">+</button></div><strong>${money(x.price_cents*x.qty)}</strong></div>`).join(''):'<p class="fb-empty">Items choose karein. Doosra draft kabhi bhi khol sakte hain.</p>';$('cartList').querySelectorAll('[data-index]').forEach(btn=>btn.onclick=()=>{if(locked(b)||generating.has(b.key)||b.queuedAt||b.generateAttempt)return;const x=b.lines[Number(btn.dataset.index)];x.qty+=Number(btn.dataset.delta);b.lines=b.lines.filter(x=>x.qty>0);changed();renderMenu()});$('subtotal').textContent=money(t.subtotal);$('taxAmount').textContent=money(t.tax);$('receiptBusiness').hidden=b.kind!=='food';$('taxLabel').textContent=b.kind==='food'?'GST %':'Tax %';$('taxAmountLabel').textContent=b.kind==='food'?'GST amount':'Tax amount';$('discountAmount').textContent=money(t.discount);$('taxableAmount').textContent=money(t.base);$('total').textContent=money(t.total);$('totalLabel').textContent=b.status==='cancelled'?'Original total':'Total';$('customItemForm').hidden=b.kind!=='food';$('customItemFields').disabled=ro;for(const id of ['table','customer','phone','discount','tax'])$(id).disabled=ro;$('saveBill').disabled=ro||!b.dirty;$('saveBill').hidden=b.kind==='beverage'&&b.status==='draft';$('saveBill').textContent=b.status==='draft'?'Save draft':'Save bill changes';$('generateBill').textContent=b.kind==='beverage'?'Save beverage bill':'Generate bill';$('printBill').hidden=$('connectPrinter').hidden=$('printerStatus').hidden=b.kind==='beverage';$('connectSerialPrinter').classList.toggle('bw-food-only-hidden',b.kind==='beverage');$('whatsappNote').hidden=b.kind==='beverage'||b.status==='cancelled';$('whatsappBill').hidden=b.kind==='beverage';$('sharePdf').hidden=b.kind==='beverage'||b.status==='cancelled';$('sharePdf').disabled=b.status!=='generated'||b.dirty||cancelling.has(b.key);$('downloadPdf').hidden=b.kind==='beverage';$('downloadPdf').disabled=b.status==='draft'||b.dirty||cancelling.has(b.key);$('downloadPdf').textContent=b.status==='cancelled'?'Download Cancelled Bill PDF':'Download PDF';$('generateBill').hidden=b.status!=='draft';$('generateBill').disabled=locked(b)||generating.has(b.key);
+// Keep private game links out of bill history, cached drafts and PDFs.
+const gameDialog = $('gameDialog');
+let displayedGame, activeGameBill, gameRequestNumber = 0;
+function updateGameButton(b) {
+  const eligible = API.isCSV?.() && b.kind === 'food' && b.id && b.status === 'generated' &&
+    !b.dirty && !b.conflict && !b.queuedAt && !cancelling.has(b.key) && totals(b).total > 0;
+  $('gameAction').hidden = !eligible;
+  $('gameTrip').hidden = !eligible || totals(b).total <= 70000;
+  if (activeGameBill && (!eligible || activeGameBill !== b.id)) gameDialog.close();
+}
+function openGameDialog(b) {
+  activeGameBill = b?.id;
+  $('gamePayment').hidden = !b;
+  $('gamePaid').checked = false;
+  $('generateGame').disabled = true;
+  $('gameAmount').textContent = b ? b.bill_no + ' · ' + money(totals(b).total) : '';
+  $('gameLookup').hidden = !!b;
+  $('gameSearch').value = '';
+  $('gameStatus').textContent = '';
+  $('gameDetails').hidden = true;
+  gameDialog.showModal();
+}
+gameDialog.addEventListener('close', () => {
+  gameRequestNumber++;
+  displayedGame = activeGameBill = null;
+  $('gameLink').value = $('gameResult').textContent = $('gameStatus').textContent = '';
+  $('gameWhatsApp').removeAttribute('href');
+  $('gameDetails').hidden = true;
+  $('lookupGame').disabled = false;
+});
+async function gameRequest(op) {
+  const b = activeGameBill ? current() : null;
+  if (op === 'issue' && (!b || b.id !== activeGameBill || !$('gamePaid').checked)) return;
+  const id = displayedGame?.id || $('gameSearch').value.trim().toUpperCase();
+  if (op !== 'issue' && !/^[A-F0-9]{12}$/.test(id)) {
+    $('gameStatus').textContent = '12 character Game ID daalein.'; return;
+  }
+  const seq = ++gameRequestNumber;
+  $('gameStatus').textContent = 'Checking game table…';
+  $('gameDetails').hidden = true;
+  $('generateGame').disabled = $('lookupGame').disabled = true;
+  try {
+    const data = op === 'issue' ? {op,billId:b.id,version:b.version,amount:totals(b).total,paid:true}
+      : {op,id,coupon:displayedGame?.coupon};
+    const game = await API.request('/game',{method:'POST',token:session.token,data});
+    if (seq !== gameRequestNumber || !gameDialog.open) return;
+    displayedGame = game;
+    const url = new URL('restaurant-quiz.html', location.href);
+    url.hash = new URLSearchParams({id:game.id,key:game.secret});
+    $('gameLink').value = url.href;
+    const phone = String(b?.phone || '').replace(/\D/g,'');
+    const target = phone.length === 10 ? '91'+phone : phone;
+    const message = 'Call4Food · Game ID '+game.id+'\n5 games complete karein aur 20% coupon paayein.\n'+url.href+
+      (game.trip ? '\nAapke paid food bill par free weekend trip bhi hai!' : '');
+    $('gameWhatsApp').href = 'https://wa.me/'+target+'?text='+encodeURIComponent(message);
+    $('gameResult').textContent = [
+      game.billNo+' · Game ID '+game.id,
+      'Rounds '+game.results.length+'/5 · Won '+game.results.filter(x=>x.won).length+'/5',
+      game.coupon ? game.percent+'% OFF · '+game.coupon+(game.redeemed?' · Used':' · Available') : 'Coupon pending',
+      game.trip ? 'Free weekend trip eligible' : '',
+      'Expires '+new Date(game.expires).toLocaleString('en-IN')
+    ].filter(Boolean).join('\n');
+    $('redeemGame').hidden = !game.coupon || !!game.redeemed;
+    $('gameDetails').hidden = false;
+    $('gameStatus').textContent = '';
+    $('gamePayment').hidden = true;
+  } catch (error) {
+    if (seq === gameRequestNumber) $('gameStatus').textContent = error.message;
+  } finally {
+    if (seq === gameRequestNumber) {
+      $('generateGame').disabled = !$('gamePaid').checked;
+      $('lookupGame').disabled = false;
+    }
+  }
+}
+$('gameAction').onclick = () => openGameDialog(current());
+$('findGame').onclick = () => openGameDialog();
+$('gamePaid').onchange = () => $('generateGame').disabled = !$('gamePaid').checked;
+$('generateGame').onclick = () => gameRequest('issue');
+$('lookupGame').onclick = () => { displayedGame = null; $('gameDetails').hidden = true; gameRequest('lookup'); };
+$('refreshGame').onclick = () => gameRequest('lookup');
+$('redeemGame').onclick = () => { if (confirm('20% coupon apply kar diya? Mark as used?')) gameRequest('redeem'); };
+$('copyGame').onclick = async () => {
+  try { await navigator.clipboard.writeText($('gameLink').value); $('gameStatus').textContent='Link copied'; }
+  catch { $('gameLink').select(); $('gameStatus').textContent='Selected link ko copy karein.'; }
+};
+
+function renderCart(){const b=current();if(!b)return;updateGameButton(b);const ro=locked(b)||generating.has(b.key)||!!b.queuedAt||!!b.generateAttempt,t=totals(b);$('billDetails').innerHTML=`<p><strong>${safe(b.bill_no)}</strong>${b.kind==='food'?' · '+safe(b.table?'Table '+b.table:'No table')+'<br>'+safe(b.customer):''}<br>Created by: <strong>${safe(b.creator_name)}</strong><br>Last updated by: ${safe(b.updater_name||b.creator_name)}<br>Created: ${date(b.created_at)}${b.generated_at?'<br>Generated: '+date(b.generated_at):''}${b.status==='cancelled'?'<br><strong>Cancelled Bill</strong>':''}</p>`;$('cartList').innerHTML=b.lines.length?b.lines.map((x,i)=>`<div class="fb-cart-row"><div><strong>${safe(x.name)}</strong><small>${safe(x.variant)} · ${money(x.price_cents)} × ${x.qty}</small></div><div class="fb-qty"><button data-index="${i}" data-delta="-1" ${ro?'disabled':''} aria-label="${safe(x.name)} quantity kam karein">−</button><b>${x.qty}</b><button data-index="${i}" data-delta="1" ${ro?'disabled':''} aria-label="${safe(x.name)} quantity badhayein">+</button></div><strong>${money(x.price_cents*x.qty)}</strong></div>`).join(''):'<p class="fb-empty">Items choose karein. Doosra draft kabhi bhi khol sakte hain.</p>';$('cartList').querySelectorAll('[data-index]').forEach(btn=>btn.onclick=()=>{if(locked(b)||generating.has(b.key)||b.queuedAt||b.generateAttempt)return;const x=b.lines[Number(btn.dataset.index)];x.qty+=Number(btn.dataset.delta);b.lines=b.lines.filter(x=>x.qty>0);changed();renderMenu()});$('subtotal').textContent=money(t.subtotal);$('taxAmount').textContent=money(t.tax);$('receiptBusiness').hidden=b.kind!=='food';$('taxLabel').textContent=b.kind==='food'?'GST %':'Tax %';$('taxAmountLabel').textContent=b.kind==='food'?'GST amount':'Tax amount';$('discountAmount').textContent=money(t.discount);$('taxableAmount').textContent=money(t.base);$('total').textContent=money(t.total);$('totalLabel').textContent=b.status==='cancelled'?'Original total':'Total';$('customItemForm').hidden=b.kind!=='food';$('customItemFields').disabled=ro;for(const id of ['table','customer','phone','discount','tax'])$(id).disabled=ro;$('saveBill').disabled=ro||!b.dirty;$('saveBill').hidden=b.kind==='beverage'&&b.status==='draft';$('saveBill').textContent=b.status==='draft'?'Save draft':'Save bill changes';$('generateBill').textContent=b.kind==='beverage'?'Save beverage bill':'Generate bill';$('printBill').hidden=$('connectPrinter').hidden=$('printerStatus').hidden=b.kind==='beverage';$('connectSerialPrinter').classList.toggle('bw-food-only-hidden',b.kind==='beverage');$('whatsappNote').hidden=b.kind==='beverage'||b.status==='cancelled';$('whatsappBill').hidden=b.kind==='beverage';$('sharePdf').hidden=b.kind==='beverage'||b.status==='cancelled';$('sharePdf').disabled=b.status!=='generated'||b.dirty||cancelling.has(b.key);$('downloadPdf').hidden=b.kind==='beverage';$('downloadPdf').disabled=b.status==='draft'||b.dirty||cancelling.has(b.key);$('downloadPdf').textContent=b.status==='cancelled'?'Download Cancelled Bill PDF':'Download PDF';$('generateBill').hidden=b.status!=='draft';$('generateBill').disabled=locked(b)||generating.has(b.key);
 $('nextBill').hidden=b.status!=='generated'&&!b.queuedAt;
 $('nextBill').textContent=b.kind==='beverage'?'New beverage bill':'New food bill';
 renderGenerationError(b);
@@ -507,5 +594,5 @@ async function refreshBilling(){
   }
 }
 refreshButtons.forEach(button=>button.onclick=refreshBilling);
-(async()=>{await API.init();if(API.isCSV?.()){$('csvAccessField').hidden=false;$('csvAccessNote').hidden=false}const s=API.session(SESSION)||API.session('c4b_admin_session');if(!s)return;if(!navigator.onLine){await show(s);return}try{const me=await API.request('/me',{token:s.token});serverOffset=me.server_now*1000-Date.now();await show({...s,user:me.user})}catch(e){if(e.status!==401&&e.status!==403){await show(s);status('Offline mode: device par bills taiyar kar sakte hain. Connection aane par queue sync hogi.')}else{API.clearSession(SESSION);API.clearSession('c4b_admin_session');API.clearSession('c4b_csv_credentials');$('loginError').textContent=e.message}}})();
+(async()=>{await API.init();$('findGame').hidden=!API.isCSV?.();if(API.isCSV?.()){$('csvAccessField').hidden=false;$('csvAccessNote').hidden=false}const s=API.session(SESSION)||API.session('c4b_admin_session');if(!s)return;if(!navigator.onLine){await show(s);return}try{const me=await API.request('/me',{token:s.token});serverOffset=me.server_now*1000-Date.now();await show({...s,user:me.user})}catch(e){if(e.status!==401&&e.status!==403){await show(s);status('Offline mode: device par bills taiyar kar sakte hain. Connection aane par queue sync hogi.')}else{API.clearSession(SESSION);API.clearSession('c4b_admin_session');API.clearSession('c4b_csv_credentials');$('loginError').textContent=e.message}}})();
 })();

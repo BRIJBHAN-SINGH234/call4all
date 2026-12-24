@@ -5,9 +5,9 @@ import re
 import json
 
 ROOT = Path(__file__).resolve().parents[1]
-BANNER = '''<!-- Call4Thali topbar -->
-<aside class="c4a-food-topbar" aria-label="Tiffin and food ordering"><div class="c4a-food-topbar-inner"><div class="c4a-food-topbar-copy"><a href="tiffin-center-kukas.html">Call4Thali · Tiffin &amp; Khana</a><span>Vegetarian meals · Kukas &amp; nearby areas</span></div><div class="c4a-food-topbar-actions"><a href="tiffin-center-kukas.html">Menu dekhein</a><a class="c4a-food-order" href="https://wa.me/917737353588?text=Hello%20Call4All%2C%20mujhe%20tiffin%20ya%20khana%20order%20karna%20hai.%20Please%20menu%20aur%20delivery%20confirm%20karein." target="_blank" rel="noopener">Order on WhatsApp</a></div></div></aside>
-<!-- /Call4Thali topbar -->'''
+BANNER = '''<!-- Call4Food topbar -->
+<aside class="c4a-food-topbar" aria-label="Call4Food menu and ordering"><div class="c4a-food-topbar-inner"><div class="c4a-food-topbar-copy"><a href="tiffin-center-kukas.html">Call4Food · Kukas</a><span>Indian · Italian · Chinese · South Indian · Fast Food</span></div><div class="c4a-food-topbar-actions"><a href="tiffin-center-kukas.html">Menu dekhein</a><a class="c4a-food-order" href="https://wa.me/917737353588?text=Hello%20Call4All%2C%20mujhe%20khana%20order%20karna%20hai.%20Please%20menu%20aur%20delivery%20confirm%20karein." target="_blank" rel="noopener">Order on WhatsApp</a></div></div></aside>
+<!-- /Call4Food topbar -->'''
 
 def public_page(path, source):
     return (path.name != 'index.html'
@@ -21,7 +21,7 @@ for path in ROOT.glob('*.html'):
     # Menu and cart pages manage their own checkout links.
     if 'assets/js/food-cart.js' in source or not public_page(path, source):
         continue
-    source = re.sub(r'\s*<!-- Call4Thali topbar -->.*?<!-- /Call4Thali topbar -->', '', source, flags=re.S)
+    source = re.sub(r'\s*<!-- Call4(?:Food|Thali) topbar -->.*?<!-- /Call4(?:Food|Thali) topbar -->', '', source, flags=re.S)
     updated = re.sub(r'(<body\b[^>]*>)', lambda m: m[0] + '\n' + BANNER, source, count=1, flags=re.I)
     if updated != path.read_text():
         path.write_text(updated)

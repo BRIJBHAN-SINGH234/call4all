@@ -7,7 +7,7 @@
 <meta name="googlebot" content="noindex,nofollow,noarchive">
 <meta name="bingbot" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#f7f8f3">
-<title>Table Brain Game | Call4Thali Kukas</title>
+<title>Table Brain Game | Call4Food Kukas</title>
 <style>
 :root{color-scheme:light;--ink:#1d302b;--muted:#6a7770;--paper:#f7f8f3;--white:#fff;--green:#176b50;--green-dark:#104735;--lime:#d6f16c;--coral:#f06f52;--line:#dce3d9;--shadow:0 18px 48px #1d302b12}
 *{box-sizing:border-box}
@@ -115,12 +115,12 @@ canvas{display:block;width:min(100%,470px);height:auto;aspect-ratio:1;touch-acti
 .results[hidden],main[hidden]{display:none}.score{font:64px/1 Georgia,serif;color:var(--green);margin:18px 0}.result-games{padding-left:20px;line-height:1.9}.coupon{padding:20px;background:#eff4ea;margin:22px 0;border-radius:6px}.coupon-code{display:block;font-size:24px;letter-spacing:2px;margin:12px 0;overflow-wrap:anywhere}.service-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}.service-links a{color:var(--green);font-weight:800}.results p{line-height:1.6}.results .action{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.wheel-pointer{position:relative;top:12px;left:auto;width:0;margin:auto}.wheel{margin-top:0}
 .start-panel { max-height:90dvh; overflow:auto }
 .coupon a.action { display:inline-flex; align-items:center; text-decoration:none }
-</style>
+.wheel-dialog,.start-screen{overflow:auto}.wheel-panel,.start-panel{max-height:94dvh;overflow:auto}.wheel{max-width:100%}.action[hidden]{display:none}.table-tag{overflow-wrap:anywhere}</style>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><span class="brand-mark" aria-hidden="true">C</span><span>Call4Thali<small>Kukas, Jaipur</small></span></div>
-  <span class="table-tag">TABLE BRAIN GAME&nbsp; / &nbsp;#<span id="tableNumber">01</span></span>
+  <div class="brand"><span class="brand-mark" aria-hidden="true">C</span><span>Call4Food<small>Kukas, Jaipur</small></span></div>
+  <span class="table-tag">TABLE BRAIN GAME&nbsp; / &nbsp;#<span id="tableNumber">—</span></span>
 </header>
 <main>
   <section class="intro" aria-label="Game timer">
@@ -142,12 +142,19 @@ canvas{display:block;width:min(100%,470px);height:auto;aspect-ratio:1;touch-acti
   </section>
 </main>
 <section class="start-screen" id="startScreen" aria-modal="true" role="dialog" aria-labelledby="startTitle">
-  <div class="start-panel"><div class="start-symbol" aria-hidden="true">↗</div><span class="eyebrow">5 games · har game ke liye 3 minute</span><h2 id="startTitle">Game khelo, jeeto!</h2><p>5/5 jeeto aur ₹1 mein food order ya free weekend trip ke liye WhatsApp par entry bhejo. Winner staff confirm karega.</p><p>Ek game mein 3 galtiyon ya time up par agla game khelo. Paanchon ke baad apna score dekho. Tab badalne par bhi timer chalta rahega.</p><button class="action" id="startButton">Challenge shuru karein</button></div>
+  <div class="start-panel"><span class="eyebrow">5 games · 3 minutes each</span>
+    <h2 id="startTitle">5 games, 20% OFF</h2>
+    <p id="gameMessage" role="status"></p>
+    <p>Har game mein 3 galtiyon ya time up par round khatam. Paanchon complete karo aur agle food order par 20% coupon paao. Score aur coupon 5 din baad delete ho jaayenge.</p>
+    <button class="action" id="startButton" disabled>Link check karein</button>
+    <p><a href="tiffin-center-kukas.html#restaurant-menu">Food menu dekhein</a></p>
+  </div>
 </section>
 <section class="wheel-dialog" id="wheelDialog" aria-modal="true" role="dialog" aria-labelledby="wheelTitle">
-  <div class="wheel-panel"><span class="eyebrow">Paanch skill rounds complete</span><h2 id="wheelTitle">Ab kismat ki baari.</h2><p>Wheel ghumao aur apna table-bill discount dekho.</p>
-    <div class="wheel-pointer" aria-hidden="true"></div><div class="wheel" id="wheel" aria-label="Discount prize wheel"><span class="wheel-label">5%</span><span class="wheel-label">10%</span><span class="wheel-label">15%</span><span class="wheel-label">20%</span></div>
-    <button class="action" id="spinButton">Wheel ghumayein</button><div class="reward" id="reward" aria-live="polite"></div><p class="terms">Discount ek table bill par valid hai. Bill banwane se pehle staff ko result dikhayein. Ek table par ek discount; offers combine nahi honge.</p>
+  <div class="wheel-panel"><span class="eyebrow">Paanch skill rounds complete</span><h2 id="wheelTitle">20% OFF pakka!</h2><p>Wheel sirf coupon reveal karta hai. Discount fixed hai.</p>
+    <div class="wheel" id="wheel" aria-label="Fixed 20% discount"><span class="wheel-label">20%</span><span class="wheel-label">20%</span><span class="wheel-label">20%</span><span class="wheel-label">20%</span></div>
+    <button class="action" id="spinButton">Spin &amp; reveal</button><div class="reward" id="reward" aria-live="polite"></div>
+    <p class="terms">Agla food bill banne se pehle staff ko Game ID aur coupon dikhayein. Ek baar use karein.</p>
   </div>
 </section>
 <section id="results" class="results" hidden aria-labelledby="resultTitle"></section>
@@ -155,26 +162,72 @@ canvas{display:block;width:min(100%,470px);height:auto;aspect-ratio:1;touch-acti
 <script>
 (()=>{
   'use strict';
-  const SIZE=17, COUNT=5, ROUND_MS=180000, KEY='call4thali-skill-v4', PRIZES=[5,10,15,20];
+  const SIZE=17, COUNT=5, ROUND_MS=180000;
   const LIMITS={maze:ROUND_MS,memory:ROUND_MS,target:ROUND_MS,focus:ROUND_MS,tracking:ROUND_MS};
   const NAMES={maze:'Random maze',memory:'Memory sequence',target:'Moving target',focus:'Colour focus',tracking:'Cup tracking'};
   const $=id=>document.getElementById(id), canvas=$('mazeCanvas'),ctx=canvas.getContext('2d');
   const dirs=[[0,-1],[1,0],[0,1],[-1,0]];
   const colours=[{name:'Laal',hex:'#b12c22'},{name:'Neela',hex:'#204faa'},{name:'Hara',hex:'#176b50'},{name:'Baingani',hex:'#873da2'}];
-  let state=load(),timers=[],clock,live=null,spinning=false;
+  let state=null,timers=[],clock,live=null,spinning=false;
   function rand(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
   function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-  function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.version===4&&Array.isArray(x.types)&&x.types.length===COUNT&&new Set(x.types).size===COUNT&&x.types.every(t=>Object.hasOwn(LIMITS,t))&&Number.isInteger(x.round)&&x.round>=0&&x.round<=COUNT&&Array.isArray(x.results)&&x.results.length===x.round&&x.results.every((r,i)=>r.type===x.types[i]&&typeof r.won==='boolean')&&Number.isInteger(x.errors)&&x.errors>=0&&x.errors<=3&&Number.isFinite(x.startedAt)&&Number.isFinite(x.deadline)&&(!x.prize||PRIZES.includes(x.prize))&&(!x.finishedAt||Number.isFinite(x.finishedAt))&&(!x.coupon||(/^C4A5-[A-F0-9]{12}$/.test(x.coupon.code)&&Number.isFinite(x.coupon.expiresAt)&&x.coupon.expiresAt===x.finishedAt+15*86400000)))return x}catch{}return null}
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
+  const link = new URLSearchParams(location.hash.slice(1));
+  try { localStorage.removeItem('call4thali-skill-v4'); } catch {}
+  const id = link.get('id'), secret = link.get('key');
+  let game, endpoint, expiryTimer;
+  const expiry = () => new Date(game.expires).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST';
+  async function request(op, fields={}) {
+    if (!endpoint) {
+      const config = await fetch('data/billing-config.json',{cache:'no-store'}).then(r=>r.json());
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(config.archiveUrl)) throw Error();
+      endpoint = config.archiveUrl;
+    }
+    const response = await fetch(endpoint,{method:'POST',credentials:'omit',cache:'no-store',
+      signal:AbortSignal.timeout(30000),body:JSON.stringify({action:'game',op,id,secret,...fields})});
+    const data = await response.json();
+    if (!data.ok || data.id !== id || !Array.isArray(data.results)) throw Error();
+    clearTimeout(expiryTimer);
+    expiryTimer = setTimeout(()=>location.reload(), Math.max(1000,data.expires-Date.now()+1000));
+    return data;
+  }
+  function restore(data) {
+    game = data;
+    const played = game.results.map(r=>r.type);
+    state = {types:[...played,...shuffle(Object.keys(LIMITS).filter(t=>!played.includes(t)))],
+      round:played.length,results:game.results,errors:0,startedAt:Date.now(),deadline:0,pending:false};
+  }
+  async function checkLink() {
+    const button = $('startButton');
+    button.disabled = true;
+    if (!/^[A-F0-9]{12}$/.test(id || '') || !/^[a-f0-9]{32}$/.test(secret || '')) {
+      $('startTitle').textContent='Payment ke baad game link milega';
+      $('gameMessage').textContent='Apna food bill pay karne ke baad staff se private Game Table link maangein.';
+      button.hidden=true;
+      return;
+    }
+    $('tableNumber').textContent=id;
+    $('gameMessage').textContent='Game ID check ho rahi hai…';
+    try {
+      restore(await request('open'));
+      $('gameMessage').textContent='Game ID '+id+' · '+expiry()+' tak. '+(game.trip?'Aapke paid food bill par free weekend trip bhi hai!':'');
+      button.textContent = game.coupon?'Result dekhein':state.round?'Game jaari rakhein':'Challenge shuru karein';
+      button.onclick=begin;
+    } catch {
+      $('gameMessage').textContent='Link verify nahi hua. Internet check karein ya staff se valid link maangein.';
+      button.textContent='Dobara check karein';
+      button.onclick=checkLink;
+    }
+    button.disabled=false;
+  }
   function later(fn,ms){const t=setTimeout(()=>{fn()},ms);timers.push(t);return t}
   function clearTasks(){timers.forEach(clearTimeout);timers=[];live=null}
   function progress(){
     $('roundDots').replaceChildren();for(let i=0;i<COUNT;i++){const d=document.createElement('span');d.className='round-dot'+(i<state.round?(state.results[i].won?' done':' lost'):i===state.round?' current':'');d.title=i<state.round?(state.results[i].won?'Jeete':'Haare'):'';$('roundDots').append(d)}
   }
-  function active(){if(!state||!state.startedAt||state.pending||state.round>=COUNT)return false;if(Date.now()>=state.deadline){endRound(false,'3 minute poore ho gaye.');return false}return true}
-  function error(message){if(!active())return false;state.errors++;save();if(state.errors>=3){endRound(false,'Is game mein 3 galtiyan ho gayin.');return false}const status=$('answerStatus');if(status)status.textContent=message+` Galti ${state.errors} / 3.`;return true}
+  function active(){if(!state||$('startScreen').style.display!=='none'||!state.startedAt||state.pending||state.round>=COUNT)return false;if(Date.now()>=state.deadline){endRound(false,'3 minute poore ho gaye.');return false}return true}
+  function error(message){if(!active())return false;state.errors++;if(state.errors>=3){endRound(false,'Is game mein 3 galtiyan ho gayin.');return false}const status=$('answerStatus');if(status)status.textContent=message+` Galti ${state.errors} / 3.`;return true}
   function tick(){
-    if(!state?.startedAt)return;
+    if(!state?.startedAt||$('startScreen').style.display!=='none')return;
     if(state.round===COUNT){$('timerText').textContent='Paanchon games complete';return}
     if(state.pending||!active())return;
     const sec=Math.ceil(Math.max(0,state.deadline-Date.now())/1000);
@@ -186,18 +239,35 @@ canvas{display:block;width:min(100%,470px);height:auto;aspect-ratio:1;touch-acti
   function finish(){if(active())endRound(true,'Game clear!')}
   function endRound(won,reason){
     if(state.pending||state.round>=COUNT)return;
-    clearTasks();state.results.push({type:state.types[state.round],won,reason});state.round++;state.deadline=0;state.pending=state.round<COUNT;
-    if(state.round===COUNT){state.finishedAt=Date.now();if(state.results.some(r=>!r.won)){const bytes=new Uint8Array(6);crypto.getRandomValues(bytes);state.coupon={code:'C4A5-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase(),expiresAt:state.finishedAt+15*86400000}}}
-    save();progress();$('announcer').textContent=won?'Game jeete':'Game khatam';
-    if(state.round===COUNT)renderResults();else renderTransition();
+    clearTasks();
+    state.pending = true;
+    const round = {type:state.types[state.round],index:state.round,won};
+    async function submit() {
+      panel('Game '+(round.index+1),'Result save ho raha hai…');
+      try {
+        restore(await request('round',round));
+        progress();
+        if (state.round === COUNT) return renderResults();
+        state.pending=true;
+        renderTransition(reason);
+      } catch {
+        panel('Result pending','Internet ya game link check karein.');
+        const retry = document.createElement('button');
+        retry.className='action';
+        retry.textContent='Dobara save karein';
+        retry.onclick=submit;
+        $('playArea').append(retry);
+      }
+    }
+    submit();
   }
-  function renderTransition(){
-    const result=state.results.at(-1);panel(result.won?'Game jeete!':'Game khatam',result.reason);$('roundLabel').textContent=`Game ${state.round} / ${COUNT} complete`;$('timerText').textContent='Agla game taiyaar';
+  function renderTransition(reason){
+    const result=state.results.at(-1);panel(result.won?'Game jeete!':'Game khatam',reason);$('roundLabel').textContent=`Game ${state.round} / ${COUNT} complete`;$('timerText').textContent='Agla game taiyaar';
     const next=document.createElement('button');next.className='action';next.textContent=`Game ${state.round+1} shuru karein`;next.onclick=()=>{if(!state.pending)return;state.pending=false;startRound()};$('playArea').append(next);
   }
   function startRound(resume=false){
     clearTasks();if(state.round>=COUNT)return;
-    const type=state.types[state.round];if(!resume){state.errors=0;state.deadline=Date.now()+ROUND_MS;save()}
+    const type=state.types[state.round];if(!resume){state.errors=0;state.deadline=Date.now()+ROUND_MS;}
     if(!active())return;
     $('roundLabel').textContent=`Game ${state.round+1} / ${COUNT} · ${NAMES[type]}`;progress();
     ({maze:mazeRound,memory:memoryRound,target:targetRound,focus:focusRound,tracking:trackingRound})[type]();tick();
@@ -205,29 +275,18 @@ canvas{display:block;width:min(100%,470px);height:auto;aspect-ratio:1;touch-acti
   function renderResults(){
     clearTasks();clearInterval(clock);document.querySelector('main').hidden=true;const out=$('results');out.hidden=false;
     const wins=state.results.filter(r=>r.won).length;
-    out.innerHTML=`<span class="eyebrow">Final score</span><h1 id="resultTitle">${wins===COUNT?'Congratulations!':'Paanchon games complete!'}</h1><div class="score">${wins} / ${COUNT}</div><p>Aapne ${COUNT} mein se ${wins} games jeete.</p><ol class="result-games">${state.results.map(r=>`<li>${NAMES[r.type]} — ${r.won?'Jeete ✓':'Haare'}</li>`).join('')}</ol><div id="resultOffer"></div><h2>Call4All services</h2><p>Car rental, bike rental ya room rent chahiye?</p><div class="service-links"><a href="car-rental-kukas-jaipur.html">Car rental</a><a id="bikeService" target="_blank" rel="noopener">Bike rental</a><a href="room-rent-kukas-jaipur.html">Room rent</a></div>`;
+    out.innerHTML=`<span class="eyebrow">Final score</span><h1 id="resultTitle">${wins===COUNT?'Congratulations!':'Paanchon games complete!'}</h1><div class="score">${wins} / ${COUNT}</div><p>Aapne ${COUNT} mein se ${wins} games jeete.</p><ol class="result-games">${state.results.map(r=>`<li>${NAMES[r.type]} — ${r.won?'Jeete ✓':'Haare'}</li>`).join('')}</ol><div id="resultOffer"></div><h2>Call4All services</h2><p>Car rental, bike rental ya room rent chahiye?</p><div class="service-links"><a href="car-rental-kukas.html">Car rental</a><a id="bikeService" target="_blank" rel="noopener">Bike rental</a><a href="room-rent-kukas-jaipur.html">Room rent</a></div>`;
     $('bikeService').href='https://wa.me/917737353588?text='+encodeURIComponent('Hello Call4All, mujhe bike rental chahiye.');
-    if(wins===COUNT){
-      const offer = document.createElement('div');
-      offer.className = 'coupon';
-      offer.innerHTML = '<strong>₹1 mein food order ya free weekend trip jeetne ka mauka</strong><p>WhatsApp par apna score aur result ka screenshot bhejein. Winner staff confirm karega.</p>';
-      const entry = document.createElement('a');
-      entry.className = 'action';
-      entry.target = '_blank';
-      entry.rel = 'noopener';
-      entry.textContent = 'WhatsApp par entry bhejein';
-      entry.href = 'https://wa.me/917737353588?text=' + encodeURIComponent(
-        'Hello Call4All, Table Brain Game mein mera score 5/5 hai. ₹1 food order ya free weekend trip ke liye meri entry confirm karein.'
-      );
-      offer.append(entry);
-      $('resultOffer').append(offer);
-    }
-    if(wins===COUNT){const b=document.createElement('button');b.className='action';b.textContent=state.prize?'Apna spin reward dekhein':'Spin par jaayein';b.onclick=()=>{$('wheelDialog').classList.add('open');if(state.prize)showReward()};$('resultOffer').append(b)}
-    else if(state.coupon){
-      const c=state.coupon,expired=Date.now()>=c.expiresAt,format=t=>new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(t);
-      const box=document.createElement('div');box.className='coupon';box.innerHTML=`<strong>${expired?'Code expire ho gaya':'Car, bike ya room rental par 5% OFF'}</strong><code class="coupon-code">${c.code}</code><p>Issue: ${format(state.finishedAt)} IST<br>Valid till: ${format(c.expiresAt)} IST (15 din)</p><p>Car rental, bike rental ya room rent lete waqt yeh code aur WhatsApp par aaya khane ka bill, dono staff ko dikhana zaroori hai. Yeh offer khane ke bill par nahi, rental service par hai.</p>`;
-      if(!expired){const a=document.createElement('a');a.className='action';a.target='_blank';a.rel='noopener';a.textContent='WhatsApp par service poochhein';a.href='https://wa.me/917737353588?text='+encodeURIComponent(`Hello Call4All, mera rental discount code ${c.code} hai (5% OFF). Valid till ${format(c.expiresAt)} IST. Main WhatsApp par aaya khane ka bill bhi dikhaunga. Mujhe car / bike / room rental chahiye.`);box.append(a)}$('resultOffer').append(box);
-    }
+    const offer=$('resultOffer');
+    const note=document.createElement('p');
+    note.textContent='Game ID '+game.id+' · '+expiry()+' tak'+(game.trip?' · Free weekend trip eligible':'');
+    offer.append(note);
+    const button=document.createElement('button');
+    button.className='action';
+    button.textContent=game.redeemed?'20% coupon use ho chuka hai':'20% coupon dekhein';
+    button.disabled=!!game.redeemed;
+    button.onclick=()=>{ $('wheelDialog').classList.add('open'); $('spinButton').focus(); };
+    offer.append(button);
     out.scrollIntoView({block:'start'});
   }
   function mazeRound(){
@@ -269,20 +328,32 @@ canvas{display:block;width:min(100%,470px);height:auto;aspect-ratio:1;touch-acti
       function swap(){if(!active())return;if(step===9){ready=true;Array.from(cups.children).forEach(b=>b.disabled=false);$('answerStatus').textContent='Ball ab kis cup mein hai?';return}const a=rand(4),b=(a+1+rand(3))%4;[a,b].forEach(i=>{cups.children[i].classList.add('correct');cups.children[i].textContent=`${a+1} ↔ ${b+1}`});if(ball===a)ball=b;else if(ball===b)ball=a;step++;later(()=>{[a,b].forEach(i=>{cups.children[i].classList.remove('correct');cups.children[i].textContent=`Cup ${i+1}`});later(swap,180)},480)}
     }next();
   }
-  function showReward(){const amount=PRIZES.includes(state.prize)?state.prize:5;$('reward').style.display='block';$('reward').textContent=`${amount}% OFF — Apne table ka bill staff ko dikhayein`;$('spinButton').disabled=true;$('spinButton').textContent='Discount mil gaya'}
   function begin(){
+    if(!state)return;
     $('startScreen').style.display='none';
-    if(!state){state={version:4,types:shuffle(['maze','memory','target','focus','tracking']),round:0,results:[],errors:0,startedAt:Date.now(),deadline:0,prize:null,pending:false};save()}
-    progress();if(state.round===COUNT){renderResults();return}
-    if(state.pending)renderTransition();else startRound(Boolean(state.deadline));clearInterval(clock);clock=setInterval(tick,200);
+    progress();
+    if(state.round===COUNT){renderResults();return}
+    startRound();
+    clearInterval(clock);
+    clock=setInterval(tick,200);
   }
-  $('startButton').addEventListener('click',begin);
-  $('spinButton').addEventListener('click',()=>{if(!state||state.round!==COUNT||state.results.some(r=>!r.won)||state.prize||spinning)return;spinning=true;const i=rand(PRIZES.length);state.prize=PRIZES[i];save();$('spinButton').disabled=true;$('wheel').style.transform=`rotate(${1800+(360-i*90)%360}deg)`;later(showReward,4100)});
+  $('spinButton').onclick=()=>{
+    if(!game?.coupon || spinning || game.redeemed)return;
+    spinning=true;
+    $('spinButton').disabled=true;
+    const instant=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!instant)$('wheel').style.transform='rotate(1800deg)';
+    setTimeout(()=>{
+      $('reward').style.display='block';
+      $('reward').textContent=game.percent+'% OFF · '+game.coupon+' · '+expiry()+' tak';
+      $('spinButton').textContent='Coupon ready';
+    },instant?0:4100);
+  };
   document.querySelectorAll('[data-move]').forEach(b=>b.addEventListener('click',()=>move(Number(b.dataset.move))));
   document.addEventListener('keydown',e=>{if($('startScreen').style.display!=='none')return;const map={ArrowUp:0,w:0,ArrowRight:1,d:1,ArrowDown:2,s:2,ArrowLeft:3,a:3},key=e.key.length===1?e.key.toLowerCase():e.key;if(key in map){e.preventDefault();move(map[key])}});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state?.startedAt){if(state.round===COUNT&&!$('results').hidden)renderResults();else tick()}});
-  $('tableNumber').textContent=String(rand(99)+1).padStart(2,'0');
-  if(state)$('startButton').textContent=state.round===COUNT?'Apna score dekhein':'Game jaari rakhein';
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state?.startedAt&&$('startScreen').style.display==='none'){if(state.round===COUNT&&!$('results').hidden)renderResults();else tick()}});
+  window.addEventListener('pageshow',event=>{ if(event.persisted)location.reload(); });
+  checkLink();
   $('wheelDialog').querySelector('.wheel-panel').insertAdjacentHTML('beforeend','<button type="button" class="action" id="backToScore">Score par wapas</button>');
   $('backToScore').onclick=()=>{$('wheelDialog').classList.remove('open');renderResults()};
 })();

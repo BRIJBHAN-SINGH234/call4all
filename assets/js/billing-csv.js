@@ -92,6 +92,7 @@ function create(config,API){
   if(route==='/login'||route==='/admin/login')return login(data,route==='/admin/login');
   const url=new URL(route,'https://billing.local'),p=url.pathname,q=url.searchParams;
   const credential=access(),authorization=actor(token);
+  if(p==='/game' && method==='POST'){await authorization;return archiveRequest(credential,{...data,action:'game'})}
   if(p==='/me')return{user:await authorization,server_now:now()};
   if(p==='/admin/users'||p.startsWith('/admin/users/')){const a=await authorization;admin(a);if(method==='GET')return{items:(await file('data/billing-users.csv',credential)).rows.map(pub)};return saveUser(a,p.split('/')[3],data,credential)}
   const needsFood=p==='/menu'||(method!=='GET'&&data.kind!=='beverage'&&data.lines?.length&&(p==='/bills'||/^\/bills\/[^/]+(?:\/generate)?$/.test(p)));

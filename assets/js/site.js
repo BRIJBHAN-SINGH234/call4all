@@ -59,7 +59,7 @@ window.SITE_CONFIG = {
     { id: 'flower-bouquet',   name: 'Hotel Flower Bouquet',        icon: '🌸', iconName: 'flower',    desc: 'Luxury flower decoration & bouquet service.',                        page: 'flower-bouquet-kukas.html',    image: 'https://images.unsplash.com/photo-1561181286-d3fee7d55364?w=900&q=80&auto=format&fit=crop' },
     { id: 'car-decoration',   name: 'Car Decoration',              icon: '🎀', iconName: 'bow',       desc: 'Luxury car decoration for weddings & events.',                       page: 'car-decoration-kukas.html',    image: 'https://images.unsplash.com/photo-1606013519235-f4f8b3ee5ae5?w=900&q=80&auto=format&fit=crop' },
     { id: 'second-hand',      name: 'Second-Hand Items',           icon: '♻️', iconName: 'shopping-bag', desc: 'Verified used furniture, electronics and more at local prices.',    page: 'second-hand-items.html',       image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=900&q=80&auto=format&fit=crop' },
-    { id: 'tiffin-center',    name: 'Call4Thali Meals',           icon: '🍱', desc: 'Fresh vegetarian meals and packed thali from Rs 49.',             page: 'tiffin-center-kukas.html', image: 'assets/uploads/tiffin-center-kukas-banner.webp' },
+    { id: 'tiffin-center',    name: 'Call4Food',           icon: '🍱', desc: 'Indian, Italian, Chinese, South Indian and fast food in Kukas.',             page: 'tiffin-center-kukas.html', image: 'assets/uploads/call4food-kukas.webp' },
     { id: 'call4plumber',     name: 'Call4Plumber Jaipur',        icon: '🔧', iconName: 'tool', desc: 'Plumbing help for homes, offices and shops across Jaipur.',          page: 'call4plumber-jaipur.html', image: 'https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=900&q=80&auto=format&fit=crop' },
     { id: 'call4carpenter',   name: 'Call4Carpenter Jaipur',      icon: '🪚', iconName: 'tool', desc: 'Lakdi ka kaam, furniture repair and carpentry across Jaipur.',       page: 'call4carpenter-jaipur.html', image: 'https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=900&q=80&auto=format&fit=crop' },
     { id: 'call4painter',     name: 'Call4Painter Jaipur',        icon: '🎨', iconName: 'edit', desc: 'Home, office, shop painting and putai across Jaipur.',              page: 'call4painter-jaipur.html', image: 'https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=900&q=80&auto=format&fit=crop' },
@@ -72,7 +72,7 @@ window.SITE_CONFIG = {
     interval_ms: 2000,
     slides: [
       { id: 'property', enabled: true, icon: '🏠', iconName: 'home', title: 'Property in Jaipur', subtitle: 'Explore verified property for sale, rent and lease', background_url: 'assets/uploads/property-1786284906619-indraj_palace.webp', link: 'properties.html', order: 1 },
-      { id: 'thali', enabled: true, title: 'Call4Thali', subtitle: 'Fresh vegetarian meals from Rs 49', background_url: 'assets/uploads/tiffin-center-kukas-banner.webp', link: 'tiffin-center-kukas.html', image_only: true, order: 2 },
+      { id: 'thali', enabled: true, title: 'Call4Food', subtitle: 'Indian, Italian, Chinese, South Indian and fast food', background_url: 'assets/uploads/call4food-kukas.webp', link: 'tiffin-center-kukas.html', image_only: true, order: 2 },
       { id: 'second-hand', enabled: true, icon: '♻️', iconName: 'shopping-bag', title: 'Second-Hand Marketplace', subtitle: 'Approved used furniture, electronics and everyday items', background_url: 'assets/uploads/second-hand-1787819094199-WhatsApp_Image_2026-08-27_at_10.29.42_AM.webp', link: 'second-hand-items.html', order: 3 },
       { id: 'weekend-crew', enabled: true, icon: '🥾', iconName: 'pin', title: 'Weekend Treks & Adventures', subtitle: 'Hidden trails, sunrise hikes and group experiences across Rajasthan', background_url: 'assets/uploads/weekend-crew/weekend-crew-05.jpeg', link: 'weekend-treks-jaipur-rajasthan.html', order: 4 },
       { id: 'building-materials', enabled: true, icon: '🏗️', iconName: 'bricks', title: 'Building Materials', subtitle: 'Live rodi, M-Sand and P-Sand prices in Jaipur', background_url: 'assets/uploads/building-material-msand.webp', link: 'building-materials-jaipur.html', order: 5 },
@@ -945,7 +945,7 @@ function renderHeader(activePage) {
     link('call4painter-jaipur.html', 'Call4Painter', 'call4painter'),
     link('call4repair-jaipur.html', 'Call4Repair', 'call4repair'),
     link('rooms-pg-flats-thali-kukas-jaipur.html', 'Rooms, PG & Flats', 'rooms-flats'),
-    link('tiffin-center-kukas.html', 'Call4Thali', 'tiffin')
+    link('tiffin-center-kukas.html', 'Call4Food', 'tiffin')
   ];
   const productItems = [
     link('properties.html', 'Property Sale & Rent', 'properties'),
@@ -1001,7 +1001,7 @@ function renderFooter() {
     ['call4painter-jaipur.html', 'Call4Painter'],
     ['call4repair-jaipur.html', 'Call4Repair'],
     ['rooms-pg-flats-thali-kukas-jaipur.html', 'Rooms, PG & Flats'],
-    ['tiffin-center-kukas.html', 'Call4Thali']
+    ['tiffin-center-kukas.html', 'Call4Food']
   ].map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('');
   const productLinks = [
     ['properties.html', 'Property Sale & Rent'],
@@ -1189,18 +1189,18 @@ function renderGlobalThaliAd() {
   const ad = document.createElement('aside');
   ad.id = 'call4ThaliAd';
   ad.className = 'c4a-thali-ad';
-  ad.setAttribute('aria-label', 'Call4Thali meal advertisement');
+  ad.setAttribute('aria-label', 'Call4Food meal advertisement');
   ad.innerHTML = `
-    <a class="c4a-thali-ad-image" href="tiffin-center-kukas.html" aria-label="View Call4Thali menu">
-      <img src="assets/uploads/tiffin-center-kukas-banner.webp" alt="Call4Thali fresh vegetarian meals from Rs 49" loading="lazy" width="1968" height="544">
+    <a class="c4a-thali-ad-image" href="tiffin-center-kukas.html" aria-label="View Call4Food menu">
+      <img data-no-lightbox src="assets/uploads/call4food-kukas.webp" alt="Call4Food pizza, dosa, noodles, burger and paneer" loading="lazy" width="1774" height="887">
     </a>
     <div class="c4a-thali-ad-copy">
       <span>Call4All recommends</span>
-      <h2>Fresh vegetarian Call4Thali from Rs 49</h2>
-      <p>Basic, regular and special thali options in Kukas, Jaipur. View today's menu or order directly.</p>
+      <h2>Call4Food in Kukas</h2>
+      <p>Explore Indian, Italian, Chinese, South Indian and fast food.</p>
       <div class="c4a-thali-ad-actions">
         <a class="btn btn-primary btn-sm" href="tiffin-center-kukas.html">View Menu</a>
-        <a class="btn btn-whatsapp btn-sm" href="https://wa.me/${window.SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent('Hello Call4Thali, I would like to order a vegetarian thali.')}" target="_blank" rel="noopener">Order on WhatsApp</a>
+        <a class="btn btn-whatsapp btn-sm" href="https://wa.me/${window.SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent('Hello Call4Food, I would like to order food.')}" target="_blank" rel="noopener">Order on WhatsApp</a>
       </div>
     </div>`;
   footer.parentNode.insertBefore(ad, document.getElementById('publicContentGuide') || footer);
@@ -1271,7 +1271,7 @@ function renderPublicContentGuide() {
   <p>Call4All is designed for people who want a clear starting point when they need a trusted local service, a useful product, a rental option or property information. Instead of opening many unrelated pages, visitors can explore practical categories, compare the details that matter and contact the right person. Every listing should be read carefully: check the title, price, location, images, measurements and any notes supplied by the provider. For a quick overview, begin with the <a href="index.html">Call4All home page</a>, browse the <a href="index.html#services">complete services directory</a>, or use the <a href="contact.html">contact page</a> when you need help choosing the correct category.</p>
   <p>Property search works best when you first decide whether you are looking to buy, rent, lease, share or simply compare the market. The <a href="properties.html">property listings page</a> shows currently approved options with their price, dimensions, photos and location details. Use the search box to narrow results by city, state or property name and use the rental filter if you need a room, flat or lease option. Open the individual property page before calling or messaging, because it contains the most complete available description, direct contact actions, directions and other current options. New listings are intentionally displayed first, helping regular visitors see the latest approved inventory immediately.</p>
   <p>Before arranging a property visit, confirm the expected monthly rent or sale price, security deposit, furnishing, utility charges, availability date and who is authorised to show the place. A map pin is helpful for planning travel, but it should be treated as a location guide; ask the owner or Call4All to confirm the exact meeting point. Compare more than one option through the property cards, read the size information in feet and calculate whether the usable space suits your family, work or storage requirement. Visitors seeking a Kukas-area home can also explore the dedicated <a href="rooms-flats-kukas.html">rooms and flats guide</a> and <a href="flat-rent-kukas-jaipur.html">flat-rent information</a>.</p>
-  <p>For everyday requirements, the platform also connects visitors with practical local services. You can explore <a href="car-rental-kukas.html">car rental</a> for travel, <a href="home-tutor-kukas.html">home tutor options</a> for learning support, <a href="tiffin-center-kukas.html">tiffin services</a> for regular meals and <a href="manpower-supply-kukas.html">manpower supply</a> for staffing needs. Read the service page before booking so that you understand the local area served, what is normally included and the best way to request a quote. For larger events, the <a href="wedding-services-kukas.html">wedding services</a> and <a href="car-decoration-kukas.html">car decoration</a> pages provide additional starting points.</p>
+  <p>For everyday requirements, the platform also connects visitors with practical local services. You can explore <a href="car-rental-kukas.html">car rental</a> for travel, <a href="home-tutor-kukas.html">home tutor options</a> for learning support, <a href="tiffin-center-kukas.html">the Call4Food menu</a> for meals and snacks and <a href="manpower-supply-kukas.html">manpower supply</a> for staffing needs. Read the service page before booking so that you understand the local area served, what is normally included and the best way to request a quote. For larger events, the <a href="wedding-services-kukas.html">wedding services</a> and <a href="car-decoration-kukas.html">car decoration</a> pages provide additional starting points.</p>
   <p>Shopping pages are meant to make discovery easier without hiding the key basics. The <a href="second-hand-items.html">second-hand marketplace</a> is useful when value and availability are more important than buying new and lets you compare available used products. Read the condition, product images, pricing and seller information before making a decision. Ask sensible questions about pickup, delivery, payment, size, colour, return expectations and current stock. Each product detail page also includes links back to its category so you can compare alternatives rather than making a decision from a single image or a short description.</p>
   <p>Good decisions come from complete information, not only the lowest advertised price. Whether you are selecting a flat, renting a vehicle or buying an item, make a short checklist and keep it with you while you compare options. Include budget, location, timing, required features, condition and contact preference. If you need a quotation, describe your requirement clearly and mention the page or listing you are asking about. This reduces confusion and helps providers respond with useful details. The <a href="about.html">About Call4All page</a> explains the platform's local focus, and the <a href="gallery.html">gallery</a> gives another way to discover available work and services.</p>
   <p>For properties, safety and verification matter especially. Do not send a token amount or personal documents solely because of an online message. Visit when possible, verify the person showing the property, review ownership or authority documents where relevant, and keep receipts for any legitimate payment. Renters should clarify maintenance responsibility, meter readings, notice period and what happens to the deposit. Buyers should seek independent legal and technical advice appropriate to the transaction. Call4All provides listing discovery and communication tools; the final commercial decision remains between the visitor and the relevant owner, seller or service provider.</p>

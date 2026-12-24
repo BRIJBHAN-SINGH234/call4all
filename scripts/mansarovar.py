@@ -123,6 +123,10 @@ def build(name=None):
 <p lang="hi">इलाके के नाम से लिस्टिंग खोजें। घर खाली है या नहीं और किराया कितना है, जाने से पहले पूछ लें।</p></div>
 <figure><img src="{PHOTO}" width="1200" height="760" alt="{ALT}" decoding="async">
 <figcaption>Example 1 BHK layout · For comparison only</figcaption></figure></div>
+<aside style="padding:18px;background:#113f37;color:white;border-radius:12px">
+<strong>Free weekend trip</strong> with a confirmed 1BHK or 2BHK flat booking through Call4All.
+<a style="color:#d6f16c" href="weekend-treks-jaipur-rajasthan.html#trip-offer">View offer →</a>
+</aside>
 {details}
 <section><h2>What does the rent cover?</h2><div class="grid">
 <div><h3>Single room or PG</h3><p>Ask if the price is per bed or per room. Check how many people share the bathroom and whether meals and electricity are included.</p></div>

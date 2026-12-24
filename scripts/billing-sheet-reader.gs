@@ -15,6 +15,7 @@ function doGet() {
 function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents);
+    if (body?.action === "game") return billingArchiveResponse_(gameRequest_(body));
     if (!body || !['list', 'detail', 'request'].includes(body.action)) {
       return billingArchiveResponse_({ok: false, error: 'Invalid archive request.'});
     }
@@ -104,4 +105,108 @@ function billingArchiveAuthorized_(token) {
 
 function billingArchiveResponse_(value) {
   return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// Game records never enter the billing CSV or spreadsheet.
+const gameLifetime = 5 * 86400000;
+const gamePrefix = 'game:';
+const gameTypes = ['maze', 'memory', 'target', 'focus', 'tracking'];
+
+function installGameCleanup() {
+  if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'deleteExpiredGames')) {
+    ScriptApp.newTrigger('deleteExpiredGames').timeBased().everyMinutes(1).create();
+  }
+}
+
+function deleteExpiredGames() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const store = PropertiesService.getScriptProperties();
+    for (const [key, value] of Object.entries(store.getProperties())) {
+      if (key.startsWith(gamePrefix) && JSON.parse(value).expires <= Date.now()) store.deleteProperty(key);
+    }
+  } finally { lock.releaseLock(); }
+}
+
+function gameBill_(token, id) {
+  const file = UrlFetchApp.fetch('https://api.github.com/repos/' + billingArchiveRepo +
+    '/contents/data/billing-records.csv?ref=main', {
+    headers: {Authorization:'Bearer ' + token, Accept:'application/vnd.github.raw+json'},
+    followRedirects:false
+  });
+  let row = Utilities.parseCsv(file.getContentText()).find(r => r[0] === 'bill' && r[1] === id);
+  if (!row) {
+    const sheet = SpreadsheetApp.openById(billingArchiveSheetId).getSheetByName('Archived billing records');
+    row = sheet?.getDataRange().getDisplayValues().find(r => r[0] === 'bill' && r[1] === id);
+  }
+  return row ? JSON.parse(row[7]) : null;
+}
+
+function gameRequest_(body) {
+  const staff = ['issue','lookup','redeem'].includes(body.op);
+  if (staff && !billingArchiveAuthorized_(body.githubToken)) return {error:'Billing access required.'};
+  if (!staff && !['open','round'].includes(body.op)) return {error:'Invalid game action.'};
+  const store = PropertiesService.getScriptProperties();
+  const id = String(body.id || '').toUpperCase();
+  const issue = body.op === 'issue';
+  const invalid = {error:'Game ID ya link invalid hai ya expire ho gaya.'};
+  if (!issue && !/^[A-F0-9]{12}$/.test(id)) return invalid;
+  const previous = issue ? null : JSON.parse(store.getProperty(gamePrefix + id) || 'null');
+  if (!issue && (!previous || previous.expires <= Date.now() || (!staff && previous.secret !== body.secret))) return invalid;
+  let bill;
+  if (staff) {
+    bill = gameBill_(body.githubToken, issue ? body.billId : previous.bill);
+    if (!bill || bill.kind !== 'food' || bill.status !== 'generated' || !(bill.total_cents > 0)) {
+      return {error:'Valid generated food bill required. Cancelled bills are ineligible.'};
+    }
+    if (issue && (body.paid !== true || body.amount !== bill.total_cents || body.version !== bill.version)) {
+      return {error:'Latest bill kholein aur full payment confirm karein.'};
+    }
+    if (issue && !ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'deleteExpiredGames')) {
+      return {error:'Admin must run installGameCleanup first.'};
+    }
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const now = Date.now();
+    let game = issue ? Object.entries(store.getProperties()).filter(([key]) => key.startsWith(gamePrefix))
+      .map(([,v]) => JSON.parse(v)).find(g => g.bill === bill.id) :
+      JSON.parse(store.getProperty(gamePrefix + id) || 'null');
+    if (game && game.expires <= now) {
+      store.deleteProperty(gamePrefix + game.id);
+      return invalid;
+    }
+    if (!game && issue) {
+      if (!bill.generated_at || bill.generated_at * 1000 + gameLifetime <= now) return invalid;
+      const uid = () => Utilities.getUuid().replace(/-/g,'');
+      game = {id:uid().slice(0,12).toUpperCase(), secret:uid(), bill:bill.id, amount:bill.total_cents,
+        created:now, expires:now + gameLifetime, results:[]};
+      if (store.getProperty(gamePrefix + game.id)) return {error:'Please retry.'};
+      store.setProperty(gamePrefix + game.id, JSON.stringify(game));
+    }
+    if (!game || (!staff && game.secret !== body.secret)) return invalid;
+    if (staff && game.amount !== bill.total_cents) return {error:'Paid bill amount changed. Check with admin.'};
+    if (body.op === 'round' && !game.coupon) {
+      if (body.index === game.results.length && gameTypes.includes(body.type) &&
+          !game.results.some(r => r.type === body.type) && typeof body.won === 'boolean') {
+        game.results.push({type:body.type,won:body.won});
+        if (game.results.length === gameTypes.length) {
+          game.completed = now;
+          game.expires = now + gameLifetime;
+          game.coupon = 'C4F-' + Utilities.getUuid().slice(0,8).toUpperCase();
+        }
+        store.setProperty(gamePrefix + game.id, JSON.stringify(game));
+      } else if (!(body.index < game.results.length)) return {error:'Round invalid. Reload game.'};
+    }
+    if (body.op === 'redeem') {
+      if (!game.coupon || game.coupon !== body.coupon || game.redeemed) return {error:'Coupon invalid or already used.'};
+      game.redeemed = now;
+      store.setProperty(gamePrefix + game.id, JSON.stringify(game));
+    }
+    return {ok:true, id:game.id, results:game.results, expires:game.expires, coupon:game.coupon,
+      percent:game.coupon ? 20 : 0, redeemed:game.redeemed, trip:game.amount > 70000,
+      ...(staff ? {billNo:bill.bill_no, paidAt:game.created, secret:game.secret} : {})};
+  } finally { lock.releaseLock(); }
 }

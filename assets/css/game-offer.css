@@ -103,3 +103,13 @@
   .home-promo img { mask-image:linear-gradient(to right,transparent,#000 72%) }
   .home-promo span { padding:11px 13px; font-size:13px }
 }
+
+.game-offer-inner > div:first-child { max-width:650px }
+.game-offer .offer-info { background:transparent; color:white; text-decoration:underline; text-underline-offset:4px }
+.game-offer .offer-info:hover { color:#d6f16c; background:transparent }
+@media(max-width:680px) {
+  .game-offer-inner { display:flex; flex-direction:column; gap:12px; align-items:flex-start }
+  .game-offer p { margin-bottom:14px; max-width:none }
+  .game-prizes { position:static; width:200px; align-self:center; margin:0 0 8px }
+  .game-offer .offer-info { padding-inline:10px }
+}

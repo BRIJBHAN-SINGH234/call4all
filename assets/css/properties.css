@@ -28,7 +28,7 @@ body.video-open{overflow:hidden}
 .type-rent{background:#eee9ff;color:#5538c7}.property-kicker{color:#b9a8ff!important}
 @media(max-width:600px){.video-modal{padding:0;background:rgba(8,17,13,.5)}.video-modal-box{width:100vw;border-radius:0;box-shadow:none}.video-frame{border-radius:0}.video-close{right:10px;top:-52px;width:40px;height:40px}}
 
-/* Correct desktop/mobile Call4Thali promotion proportions. */
+/* Correct desktop/mobile Call4Food promotion proportions. */
 .property-thali-ad{grid-template-columns:minmax(260px,39%) 1fr;max-width:1050px;margin:28px auto 38px;background:#fff;border:1px solid #e5e2f1;border-radius:18px;box-shadow:0 14px 42px rgba(15,15,15,.1)}
 .property-thali-image-link{min-height:220px}
 .property-thali-image-link img{min-height:220px;object-fit:cover}

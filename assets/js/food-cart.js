@@ -64,6 +64,10 @@
           <button data-action="remove">Remove</button>
         </div>
       </article>`).join('') + `
+      <p><a href="weekend-treks-jaipur-rajasthan.html#trip-offer">${subtotal + gst > 70000
+        ? 'Free weekend trip on payment if your final bill stays above ₹700.'
+        : 'Free weekend trip on a paid food bill above ₹700.'}</a></p>
+      <p>After payment, ask for your Game Table link. Complete all 5 games for 20% off your next order.</p>
       <div class="cart-bill">${bill.map(([label, amount]) =>
         `<div><span>${label}</span><strong>${money(amount)}</strong></div>`).join('')}</div>
       <p>Delivery charges, if any, will be confirmed separately.</p>

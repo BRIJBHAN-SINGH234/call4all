@@ -46,9 +46,9 @@
       {
         "id": "thali",
         "enabled": true,
-        "title": "Call4Thali",
-        "subtitle": "Fresh vegetarian meals from Rs 49",
-        "background_url": "assets/uploads/tiffin-center-kukas-banner.webp",
+        "title": "Call4Food",
+        "subtitle": "Indian, Italian, Chinese, South Indian and fast food",
+        "background_url": "assets/uploads/call4food-kukas.webp",
         "link": "tiffin-center-kukas.html",
         "image_only": true,
         "order": 2
