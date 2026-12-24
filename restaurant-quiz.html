@@ -113,6 +113,8 @@ canvas{display:block;width:min(100%,470px);height:auto;aspect-ratio:1;touch-acti
 .intro{max-width:760px;margin-left:auto;margin-right:auto}
 .intro h1{font-size:34px}.results{max-width:760px;margin:24px auto 48px;padding:28px;background:var(--white);border:1px solid var(--line);border-radius:8px}
 .results[hidden],main[hidden]{display:none}.score{font:64px/1 Georgia,serif;color:var(--green);margin:18px 0}.result-games{padding-left:20px;line-height:1.9}.coupon{padding:20px;background:#eff4ea;margin:22px 0;border-radius:6px}.coupon-code{display:block;font-size:24px;letter-spacing:2px;margin:12px 0;overflow-wrap:anywhere}.service-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}.service-links a{color:var(--green);font-weight:800}.results p{line-height:1.6}.results .action{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.wheel-pointer{position:relative;top:12px;left:auto;width:0;margin:auto}.wheel{margin-top:0}
+.start-panel { max-height:90dvh; overflow:auto }
+.coupon a.action { display:inline-flex; align-items:center; text-decoration:none }
 </style>
 </head>
 <body>
@@ -140,7 +142,7 @@ canvas{display:block;width:min(100%,470px);height:auto;aspect-ratio:1;touch-acti
   </section>
 </main>
 <section class="start-screen" id="startScreen" aria-modal="true" role="dialog" aria-labelledby="startTitle">
-  <div class="start-panel"><div class="start-symbol" aria-hidden="true">↗</div><span class="eyebrow">5 games · har game ke liye 3 minute</span><h2 id="startTitle">Table set hai?</h2><p>Har game ke liye 3 minute milenge. Ek game mein 3 galtiyon ya time up par agla game khelo. Paanchon ke baad apna score dekho. Tab badalne par bhi timer chalta rahega.</p><button class="action" id="startButton">Challenge shuru karein</button></div>
+  <div class="start-panel"><div class="start-symbol" aria-hidden="true">↗</div><span class="eyebrow">5 games · har game ke liye 3 minute</span><h2 id="startTitle">Game khelo, jeeto!</h2><p>5/5 jeeto aur ₹1 mein food order ya free weekend trip ke liye WhatsApp par entry bhejo. Winner staff confirm karega.</p><p>Ek game mein 3 galtiyon ya time up par agla game khelo. Paanchon ke baad apna score dekho. Tab badalne par bhi timer chalta rahega.</p><button class="action" id="startButton">Challenge shuru karein</button></div>
 </section>
 <section class="wheel-dialog" id="wheelDialog" aria-modal="true" role="dialog" aria-labelledby="wheelTitle">
   <div class="wheel-panel"><span class="eyebrow">Paanch skill rounds complete</span><h2 id="wheelTitle">Ab kismat ki baari.</h2><p>Wheel ghumao aur apna table-bill discount dekho.</p>
@@ -205,6 +207,21 @@ canvas{display:block;width:min(100%,470px);height:auto;aspect-ratio:1;touch-acti
     const wins=state.results.filter(r=>r.won).length;
     out.innerHTML=`<span class="eyebrow">Final score</span><h1 id="resultTitle">${wins===COUNT?'Congratulations!':'Paanchon games complete!'}</h1><div class="score">${wins} / ${COUNT}</div><p>Aapne ${COUNT} mein se ${wins} games jeete.</p><ol class="result-games">${state.results.map(r=>`<li>${NAMES[r.type]} — ${r.won?'Jeete ✓':'Haare'}</li>`).join('')}</ol><div id="resultOffer"></div><h2>Call4All services</h2><p>Car rental, bike rental ya room rent chahiye?</p><div class="service-links"><a href="car-rental-kukas-jaipur.html">Car rental</a><a id="bikeService" target="_blank" rel="noopener">Bike rental</a><a href="room-rent-kukas-jaipur.html">Room rent</a></div>`;
     $('bikeService').href='https://wa.me/917737353588?text='+encodeURIComponent('Hello Call4All, mujhe bike rental chahiye.');
+    if(wins===COUNT){
+      const offer = document.createElement('div');
+      offer.className = 'coupon';
+      offer.innerHTML = '<strong>₹1 mein food order ya free weekend trip jeetne ka mauka</strong><p>WhatsApp par apna score aur result ka screenshot bhejein. Winner staff confirm karega.</p>';
+      const entry = document.createElement('a');
+      entry.className = 'action';
+      entry.target = '_blank';
+      entry.rel = 'noopener';
+      entry.textContent = 'WhatsApp par entry bhejein';
+      entry.href = 'https://wa.me/917737353588?text=' + encodeURIComponent(
+        'Hello Call4All, Table Brain Game mein mera score 5/5 hai. ₹1 food order ya free weekend trip ke liye meri entry confirm karein.'
+      );
+      offer.append(entry);
+      $('resultOffer').append(offer);
+    }
     if(wins===COUNT){const b=document.createElement('button');b.className='action';b.textContent=state.prize?'Apna spin reward dekhein':'Spin par jaayein';b.onclick=()=>{$('wheelDialog').classList.add('open');if(state.prize)showReward()};$('resultOffer').append(b)}
     else if(state.coupon){
       const c=state.coupon,expired=Date.now()>=c.expiresAt,format=t=>new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(t);
