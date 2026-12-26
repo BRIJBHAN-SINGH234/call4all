@@ -112,12 +112,14 @@ def build(name=None):
 {tags}
 <link rel="canonical" href="{url}">
 <link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/mansarovar.css">
 <script type="application/ld+json">{json.dumps(schema,ensure_ascii=False)}</script>
-</head><body>
-<header><strong><a href="index.html">Call4All</a></strong><a href="{HUB}#areas">Mansarovar area guide</a><a href="contact.html">Contact</a></header>
-<main>
-<div class="hero"><div><small>JAIPUR / RENTAL GUIDE</small>
+</head><body data-page="properties" data-shell-only>
+<div id="site-header"></div>
+<main class="rental-guide">
+<a href="{HUB}#areas">Mansarovar area guide</a>
+<div class="guide-hero"><div><small>JAIPUR / RENTAL GUIDE</small>
 <h1>{escape(heading)}</h1><p>{intro}</p>
 <div class="actions"><a class="button" href="{LISTINGS}">Show all properties →</a></div>
 <p lang="hi">इलाके के नाम से लिस्टिंग खोजें। घर खाली है या नहीं और किराया कितना है, जाने से पहले पूछ लें।</p></div>
@@ -134,7 +136,9 @@ def build(name=None):
 <div><h3>2 or 3 BHK flat</h3><p>Add maintenance, parking and travel to the monthly rent before splitting it. Confirm the refundable deposit and any brokerage separately.</p></div>
 </div></section>
 {bottom}
-</main><footer><a href="{LISTINGS}">All properties</a><a href="index.html">Call4All Jaipur</a></footer>
+</main><div id="site-footer"></div>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/site.js"></script>
 </body></html>
 '''
     path = ROOT / filename

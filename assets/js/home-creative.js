@@ -65,14 +65,6 @@
     });
   }
 
-  function initHeaderScroll() {
-    const header = document.querySelector('.home-creative .site-header');
-    if (!header) return;
-    const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 60);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-  }
-
   function initParallax() {
     const stories = document.querySelectorAll('.lm-story-bg');
     if (!stories.length) return;
@@ -93,13 +85,5 @@
     initPreloader();
     initScrollReveal();
     initParallax();
-
-    let tries = 0;
-    const waitHeader = setInterval(() => {
-      initHeaderScroll();
-      if (document.querySelector('.home-creative .site-header') || ++tries > 20) {
-        clearInterval(waitHeader);
-      }
-    }, 100);
   });
 })();

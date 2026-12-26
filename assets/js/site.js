@@ -1241,6 +1241,10 @@ function paintSiteShellOnce() {
 /* ===== Auto-render on DOMContentLoaded ===== */
 document.addEventListener('DOMContentLoaded', function () {
   paintSiteShellOnce();
+  if (document.body.hasAttribute('data-shell-only')) {
+    fetchAndApplySiteConfig();
+    return;
+  }
   initImageLightbox();
   renderPublicContentGuide();
 

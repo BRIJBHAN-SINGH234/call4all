@@ -27,6 +27,9 @@ window.addEventListener('load', () => {
 hub = (ROOT / 'rooms-flats-mansarovar-jaipur.html').read_text()
 hub = hub.replace('href="assets/', f'href="{ROOT.as_uri()}/assets/').replace('src="assets/', f'src="{ROOT.as_uri()}/assets/')
 check(hub, '''
+  verify(document.querySelectorAll('header.site-header').length===1);
+  verify(document.querySelectorAll('footer.site-footer').length===1);
+  verify(document.querySelector('.site-nav a').getAttribute('href')==='index.html');
   document.body.style.width='360px';
   verify(document.querySelector('main').scrollWidth<=360);
   verify(document.querySelector('.button').getAttribute('href')==='properties.html');
@@ -34,8 +37,8 @@ check(hub, '''
   const field=document.querySelector('#find');
   field.value='Shipra Path';
   field.dispatchEvent(new Event('input'));
-  verify(document.querySelectorAll('li:not([hidden])').length===1);
-  verify(document.querySelector('li:not([hidden]) a').href.endsWith('shipra-path-jaipur.html'));
+  verify(document.querySelectorAll('#areas li:not([hidden])').length===1);
+  verify(document.querySelector('#areas li:not([hidden]) a').href.endsWith('shipra-path-jaipur.html'));
 ''')
 source = (ROOT / 'properties.html').read_text()
 source = re.sub(r'<script\b.*?</script>|<link[^>]*>', '', source, flags=re.S)
