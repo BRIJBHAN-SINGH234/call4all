@@ -197,21 +197,33 @@ function renderConflict(){const b=current(),mount=$('conflict');mount.hidden=!b?
 function render(){$('pendingPanel').hidden=archive();const b=current(),form=$('customItemForm');if(form.dataset.billKey!==b?.key){form.reset();form.dataset.billKey=b?.key||''}renderPending();if(!b){$('editor').hidden=true;return}$('editor').hidden=false;for(const id of ['table','customer','phone']){$(id).value=b.kind==='beverage'?'':b[id]||'';$(id).closest('label').hidden=b.kind==='beverage'}$('pdfShareFallback').hidden=true;$('receiptTitle').textContent=b.kind==='beverage'?'Call4All Beverage Bill':'Call4Food Customer Bill';$('billNo').value=b.bill_no;$('discount').value=b.discount_cents/100;$('tax').value=b.tax_bps/100;$('tax').readOnly=b.kind==='food';$('billType').textContent=b.kind==='food'?'Food bill':'Beverages / snacks bill';renderConflict();renderCart();renderMenu();renderComments()}
 // Keep private game links out of bill history, cached drafts and PDFs.
 const gameDialog = $('gameDialog');
-let displayedGame, activeGameBill, gameRequestNumber = 0;
+let displayedGame, activeGameBill, guestRequestId, gameRequestNumber = 0;
 function updateGameButton(b) {
-  const eligible = API.isCSV?.() && b.kind === 'food' && b.id && b.status === 'generated' &&
-    !b.dirty && !b.conflict && !b.queuedAt && !cancelling.has(b.key) && totals(b).total > 0;
-  $('gameAction').hidden = !eligible;
+  const generated = API.isCSV?.() && b.kind === 'food' && b.status === 'generated';
+  const reason = b.conflict ? 'Latest bill dobara kholein.' :
+    b.dirty ? 'Pehle bill changes save karein.' :
+    !b.id || b.queuedAt ? 'Bill sync hone ka wait karein.' :
+    cancelling.has(b.key) ? 'Bill cancel ho raha hai.' :
+    totals(b).total <= 0 ? 'Paid game ke liye bill amount zero se zyada hona chahiye.' : '';
+  const eligible = generated && !reason;
+  $('gameAction').hidden = !generated;
+  $('gameAction').disabled = !eligible;
+  $('gameHint').hidden = !generated || !reason;
+  $('gameHint').textContent = reason;
   $('gameTrip').hidden = !eligible || totals(b).total < 70000;
   if (activeGameBill && (!eligible || activeGameBill !== b.id)) gameDialog.close();
 }
-function openGameDialog(b) {
+function openGameDialog(b, guest = false) {
+  guestRequestId = guest ? API.uid().replace(/-/g,'') : null;
+  $('gameHeading').textContent = guest ? 'Game Table · Bina bill' : b ? 'Paid Game Table' : 'Game results';
+  $('guestPanel').hidden = !guest;
+  $('createGuest').disabled = false;
   activeGameBill = b?.id;
   $('gamePayment').hidden = !b;
   $('gamePaid').checked = false;
   $('generateGame').disabled = true;
   $('gameAmount').textContent = b ? b.bill_no + ' · ' + money(totals(b).total) : '';
-  $('gameLookup').hidden = !!b;
+  $('gameLookup').hidden = !!b || guest;
   $('gameSearch').value = '';
   $('gameStatus').textContent = '';
   $('gameDetails').hidden = true;
@@ -229,15 +241,15 @@ async function gameRequest(op) {
   const b = activeGameBill ? current() : null;
   if (op === 'issue' && (!b || b.id !== activeGameBill || !$('gamePaid').checked)) return;
   const id = displayedGame?.id || $('gameSearch').value.trim().toUpperCase();
-  if (op !== 'issue' && !/^[A-F0-9]{12}$/.test(id)) {
+  if (op !== 'issue' && op !== 'guest' && !/^[A-F0-9]{12}$/.test(id)) {
     $('gameStatus').textContent = '12 character Game ID daalein.'; return;
   }
   const seq = ++gameRequestNumber;
   $('gameStatus').textContent = 'Checking game table…';
   $('gameDetails').hidden = true;
-  $('generateGame').disabled = $('lookupGame').disabled = true;
+  $('createGuest').disabled = $('generateGame').disabled = $('lookupGame').disabled = true;
   try {
-    const data = op === 'issue' ? {op,billId:b.id,version:b.version,amount:totals(b).total,paid:true}
+    const data = op === 'guest' ? {op,requestId:guestRequestId} : op === 'issue' ? {op,billId:b.id,version:b.version,amount:totals(b).total,paid:true}
       : {op,id,coupon:displayedGame?.coupon,refund:displayedGame?.refund};
     const game = await API.request('/game',{method:'POST',token:session.token,data});
     if (seq !== gameRequestNumber || !gameDialog.open) return;
@@ -247,12 +259,12 @@ async function gameRequest(op) {
     $('gameLink').value = url.href;
     const phone = String(b?.phone || '').replace(/\D/g,'');
     const target = phone.length === 10 ? '91'+phone : phone;
-    const message = 'Call4Food · Game ID '+game.id+'\n'+(game.cashback
+    const message = 'Call4Food · Game ID '+game.id+'\n'+(game.guest ? 'Enjoy five games while you wait for your order. Score only, no rewards.' : game.cashback
       ? 'Win all 5 games to spin for 20% to 100% cashback on this bill. Minimum final cost ₹1.'
       : 'Complete all 5 games for a 20% coupon.')+'\n'+url.href+
       (game.trip ? '\nYour bill also qualifies for a free weekend trip!' : '');
     const won = game.results.filter(x=>x.won).length;
-    let reward = 'Game in progress';
+    let reward = game.guest ? 'Guest game · Score only' : 'Game in progress';
     if (game.cashback && game.results.length === 5) {
       reward = won === 5 ? 'Spin pending' : 'No cashback';
     }
@@ -264,7 +276,7 @@ async function gameRequest(op) {
     $('redeemGame').textContent = game.cashback ? 'Mark refund paid' : 'Mark coupon used';
     $('gameWhatsApp').href = 'https://wa.me/'+target+'?text='+encodeURIComponent(message);
     $('gameResult').textContent = [
-      game.billNo+' · Game ID '+game.id,
+      (game.guest ? 'Bina bill' : game.billNo)+' · Game ID '+game.id,
       'Rounds '+game.results.length+'/5 · Won '+game.results.filter(x=>x.won).length+'/5',
       reward,
       game.trip ? 'Free weekend trip eligible' : '',
@@ -273,16 +285,20 @@ async function gameRequest(op) {
     $('redeemGame').hidden = !game.coupon || !!game.redeemed;
     $('gameDetails').hidden = false;
     $('gameStatus').textContent = '';
-    $('gamePayment').hidden = true;
+    $('guestPanel').hidden = $('gamePayment').hidden = true;
   } catch (error) {
-    if (seq === gameRequestNumber) $('gameStatus').textContent = error.message;
+    if (seq === gameRequestNumber) $('gameStatus').textContent =
+      ['Invalid game action.', 'Invalid archive request.'].includes(error.message)
+        ? 'Admin se Billing Archive Reader ka latest version deploy karwayein.' : error.message;
   } finally {
     if (seq === gameRequestNumber) {
       $('generateGame').disabled = !$('gamePaid').checked;
-      $('lookupGame').disabled = false;
+      $('createGuest').disabled = $('lookupGame').disabled = false;
     }
   }
 }
+$('guestGame').onclick = () => openGameDialog(null, true);
+$('createGuest').onclick = () => gameRequest('guest');
 $('gameAction').onclick = () => openGameDialog(current());
 $('findGame').onclick = () => openGameDialog();
 $('gamePaid').onchange = () => $('generateGame').disabled = !$('gamePaid').checked;
@@ -607,5 +623,5 @@ async function refreshBilling(){
   }
 }
 refreshButtons.forEach(button=>button.onclick=refreshBilling);
-(async()=>{await API.init();$('findGame').hidden=!API.isCSV?.();if(API.isCSV?.()){$('csvAccessField').hidden=false;$('csvAccessNote').hidden=false}const s=API.session(SESSION)||API.session('c4b_admin_session');if(!s)return;if(!navigator.onLine){await show(s);return}try{const me=await API.request('/me',{token:s.token});serverOffset=me.server_now*1000-Date.now();await show({...s,user:me.user})}catch(e){if(e.status!==401&&e.status!==403){await show(s);status('Offline mode: device par bills taiyar kar sakte hain. Connection aane par queue sync hogi.')}else{API.clearSession(SESSION);API.clearSession('c4b_admin_session');API.clearSession('c4b_csv_credentials');$('loginError').textContent=e.message}}})();
+(async()=>{await API.init();$('guestGame').hidden=$('findGame').hidden=!API.isCSV?.();if(API.isCSV?.()){$('csvAccessField').hidden=false;$('csvAccessNote').hidden=false}const s=API.session(SESSION)||API.session('c4b_admin_session');if(!s)return;if(!navigator.onLine){await show(s);return}try{const me=await API.request('/me',{token:s.token});serverOffset=me.server_now*1000-Date.now();await show({...s,user:me.user})}catch(e){if(e.status!==401&&e.status!==403){await show(s);status('Offline mode: device par bills taiyar kar sakte hain. Connection aane par queue sync hogi.')}else{API.clearSession(SESSION);API.clearSession('c4b_admin_session');API.clearSession('c4b_csv_credentials');$('loginError').textContent=e.message}}})();
 })();

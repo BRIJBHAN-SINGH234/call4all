@@ -115,3 +115,26 @@ service.deleteExpiredGames();
 assert.equal(records.size,0);
 assert.ok(call(issue).error);
 console.log('PASS: payment, status, eligibility, private access, duplicate issue, rounds, score, redemption and expiry');
+
+const guestRequest={op:'guest',githubToken:'staff',requestId:'a'.repeat(32)};
+assert.ok(call({...guestRequest,githubToken:''}).error);
+assert.ok(call({...guestRequest,requestId:''}).error);
+const guest=call(guestRequest);
+assert.ok(guest.guest && guest.secret && !guest.trip && !guest.cashback && !guest.billNo);
+assert.equal(call(guestRequest).id,guest.id);
+assert.notEqual(call({...guestRequest,requestId:'b'.repeat(32)}).id,guest.id);
+const guestLink={id:guest.id,secret:guest.secret};
+assert.ok(call({op:'open',id:guest.id}).error);
+assert.equal(call({...guestLink,op:'open'}).secret,undefined);
+for(const [index,type] of ['memory','maze','focus','tracking','target'].entries()){
+  const round=call({...guestLink,op:'round',type,index,won:true});
+  assert.equal(round.results.length,index+1);
+  assert.ok(!round.coupon && !round.refund);
+}
+assert.ok(call({...guestLink,op:'spin'}).error);
+assert.ok(call({...lookup,id:guest.id,op:'redeem'}).error);
+assert.equal(call({...lookup,id:guest.id}).results.length,5);
+now+=5*day;
+service.deleteExpiredGames();
+assert.equal(records.size,0);
+console.log('PASS: guest issue, retry, private play, score, no rewards and cleanup');

@@ -213,8 +213,8 @@ canvas{display:block;width:min(100%,470px);height:auto;aspect-ratio:1;touch-acti
     const button = $('startButton');
     button.disabled = true;
     if (!/^[A-F0-9]{12}$/.test(id || '') || !/^[a-f0-9]{32}$/.test(secret || '')) {
-      $('startTitle').textContent='Payment ke baad game link milega';
-      $('gameMessage').textContent='Apna food bill pay karne ke baad staff se private Game Table link maangein.';
+      $('startTitle').textContent='Private game link chahiye';
+      $('gameMessage').textContent='Order ke baad staff se private Game Table link maangein.';
       button.hidden=true;
       return;
     }
@@ -223,7 +223,7 @@ canvas{display:block;width:min(100%,470px);height:auto;aspect-ratio:1;touch-acti
     try {
       restore(await request('open'));
       $('gameMessage').textContent='Game ID '+id+' · Expires '+expiry()+(game.trip?' · Free weekend trip included':'');
-      $('gameTerms').textContent=game.cashback
+      $('gameTerms').textContent=game.guest ? 'Five games for fun. No cashback, coupon or trip offer.' : game.cashback
         ? 'Win all five games to spin for 20% to 100% cashback on this order. You pay at least ₹1. Three mistakes or a timeout ends a round.'
         : 'Complete five games for a 20% coupon on your next order.';
       button.textContent = state.round===COUNT?'View result':state.round?'Continue':'Start challenge';
@@ -304,7 +304,9 @@ canvas{display:block;width:min(100%,470px);height:auto;aspect-ratio:1;touch-acti
     }
     const reward=document.createElement('p');
     reward.className='coupon';
-    if (!game.cashback) {
+    if (game.guest) {
+      reward.textContent='Thanks for playing! Guest games are for fun only.';
+    } else if (!game.cashback) {
       reward.textContent='20% next-order coupon · '+game.coupon+(game.redeemed?' · Used':'');
     } else if (wins!==COUNT) {
       reward.textContent='No cashback this time. All five games must be won to spin.';

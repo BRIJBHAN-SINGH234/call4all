@@ -8,7 +8,7 @@
  *   - GitHub API calls:  network-only (sensitive, never cache)
  */
 
-const CACHE_VERSION = 'v46-2026-12-24-cashback';
+const CACHE_VERSION = 'v47-2026-12-26-guest';
 const STATIC_CACHE = 'c4a-static-' + CACHE_VERSION;
 const RUNTIME_CACHE = 'c4a-runtime-' + CACHE_VERSION;
 
@@ -50,7 +50,7 @@ const PRECACHE_URLS = [
   ,'/assets/js/billing-csv.js?v=game1'
   ,'/assets/js/billing-api.js'
   ,'/assets/js/billing-invoice.js?v=20261205-2'
-  ,'/assets/js/billing-workspace.js?v=cashback1'
+  ,'/assets/js/billing-workspace.js?v=guest1'
   ,'/assets/vendor/jspdf-4.2.1.umd.min.js'
   ,'/assets/vendor/invoice-font.js'
   ,'/data/billing-config.json'

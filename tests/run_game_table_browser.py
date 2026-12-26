@@ -41,9 +41,24 @@ await GithubFixture.setup();
 const a=(await frame('alice')).contentWindow, el=id=>a.document.getElementById(id);
 await login(a,'9000000001','password-a');
 assert(el('gameAction').hidden,'draft');
+a.frameElement.style.width='360px';
+assert(el('guestGame').offsetWidth,'guest action visible');
+const before=GithubFixture.records().length;
+el('guestGame').click();
+assert(el('gamePayment').hidden && el('createGuest').offsetWidth,'no payment prompt');
+el('createGuest').click();
+await wait(()=>!el('gameDetails').hidden,'guest issue');
+const guestUrl=new URL(el('gameLink').value);
+assert(el('gameResult').textContent.includes('Score only') && el('redeemGame').hidden,'no guest reward');
+assert(GithubFixture.records().length===before,'no billing records');
+el('gameDialog').close();
+const guest=(await frame('guest','restaurant-quiz.html'+guestUrl.hash)).contentWindow;
+await wait(()=>guest.document.getElementById('startButton').textContent.includes('Start challenge'),'guest link verified');
+assert(guest.document.getElementById('gameTerms').textContent.includes('No cashback'),'guest terms');
 a.document.querySelector('[data-id="f1"][data-variant="Full"]').click();
 el('generateBill').click();
 await wait(()=>!el('gameAction').hidden,'saved bill');
+assert(el('gameAction').offsetWidth && !el('gameAction').disabled,'paid button visible on mobile');
 el('gameAction').click();
 assert(el('generateGame').disabled,'payment required');
 el('gamePaid').click();el('generateGame').click();
@@ -71,7 +86,7 @@ await wait(()=>el('gameResult').textContent.includes('% spin'),'admin lookup');
 assert(el('gameResult').textContent.includes('Rounds 5/5'),'round count');
 a.confirm=()=>true;el('redeemGame').click();
 await wait(()=>el('gameResult').textContent.includes('Refunded'),'redeem');
-document.body.dataset.tests='PASS: mobile calculator, payment gate, link, five simulated wins, spin, lookup, refund status';
+document.body.dataset.tests='PASS: guest link, no billing records, mobile paid button, mobile calculator, payment gate, link, five simulated wins, spin, lookup, refund status';
 }catch(e){document.body.dataset.tests='FAIL: '+e.message+' '+e.stack}
 })();</script>
 """

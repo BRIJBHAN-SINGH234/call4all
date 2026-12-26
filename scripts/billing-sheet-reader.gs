@@ -4,12 +4,13 @@ const billingArchiveSheetId = '1Jo-BPSHuDgG-l73ZZBvHvXxOjmAfHswOijYq3vTQiUE';
 const billingArchiveRepo = 'BRIJBHAN-SINGH234/call4all';
 
 function doGet() {
+  const status = {archiveVersion: 0, guestGames: true, cleanupReady: false};
   try {
     const tab = SpreadsheetApp.openById(billingArchiveSheetId).getSheetByName('Archived billing records');
-    return billingArchiveResponse_({archiveVersion: tab?.getLastRow() > 0 ? 1 : 0});
-  } catch (_) {
-    return billingArchiveResponse_({archiveVersion: 0});
-  }
+    status.archiveVersion = tab?.getLastRow() > 0 ? 1 : 0;
+  } catch (_) {}
+  try { status.cleanupReady = gameCleanupReady_(); } catch (_) {}
+  return billingArchiveResponse_(status);
 }
 
 function doPost(e) {
@@ -112,8 +113,12 @@ const gameLifetime = 5 * 86400000;
 const gamePrefix = 'game:';
 const gameTypes = ['maze', 'memory', 'target', 'focus', 'tracking'];
 
+function gameCleanupReady_() {
+  return ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'deleteExpiredGames');
+}
+
 function installGameCleanup() {
-  if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'deleteExpiredGames')) {
+  if (!gameCleanupReady_()) {
     ScriptApp.newTrigger('deleteExpiredGames').timeBased().everyMinutes(1).create();
   }
 }
@@ -144,18 +149,25 @@ function gameBill_(token, id) {
 }
 
 function gameRequest_(body) {
-  const staff = ['issue','lookup','redeem'].includes(body.op);
+  const guestIssue = body.op === 'guest';
+  const staff = guestIssue || ['issue','lookup','redeem'].includes(body.op);
   if (staff && !billingArchiveAuthorized_(body.githubToken)) return {error:'Billing access required.'};
   if (!staff && !['open','round','spin'].includes(body.op)) return {error:'Invalid game action.'};
   const store = PropertiesService.getScriptProperties();
   const id = String(body.id || '').toUpperCase();
-  const issue = body.op === 'issue';
+  const issue = guestIssue || body.op === 'issue';
+  if (guestIssue && (typeof body.requestId !== 'string' || !/^[a-f0-9]{32}$/.test(body.requestId))) {
+    return {error:'Guest request invalid. Reopen Game Table.'};
+  }
   const invalid = {error:'Game ID ya link invalid hai ya expire ho gaya.'};
   if (!issue && !/^[A-F0-9]{12}$/.test(id)) return invalid;
   const previous = issue ? null : JSON.parse(store.getProperty(gamePrefix + id) || 'null');
   if (!issue && (!previous || previous.expires <= Date.now() || (!staff && previous.secret !== body.secret))) return invalid;
   let bill;
-  if (staff) {
+  if (issue && !gameCleanupReady_()) {
+    return {error:'Admin must run installGameCleanup first.'};
+  }
+  if (staff && !guestIssue && !previous?.guest) {
     bill = gameBill_(body.githubToken, issue ? body.billId : previous.bill);
     if (!bill || bill.kind !== 'food' || bill.status !== 'generated' || !(bill.total_cents > 0)) {
       return {error:'Valid generated food bill required. Cancelled bills are ineligible.'};
@@ -163,31 +175,31 @@ function gameRequest_(body) {
     if (issue && (body.paid !== true || body.amount !== bill.total_cents || body.version !== bill.version)) {
       return {error:'Latest bill kholein aur full payment confirm karein.'};
     }
-    if (issue && !ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'deleteExpiredGames')) {
-      return {error:'Admin must run installGameCleanup first.'};
-    }
   }
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
     const now = Date.now();
     let game = issue ? Object.entries(store.getProperties()).filter(([key]) => key.startsWith(gamePrefix))
-      .map(([,v]) => JSON.parse(v)).find(g => g.bill === bill.id) :
+      .map(([,v]) => JSON.parse(v)).find(g => guestIssue ? g.guest && g.requestId === body.requestId : g.bill === bill.id) :
       JSON.parse(store.getProperty(gamePrefix + id) || 'null');
     if (game && game.expires <= now) {
       store.deleteProperty(gamePrefix + game.id);
       return invalid;
     }
     if (!game && issue) {
-      if (!bill.generated_at || bill.generated_at * 1000 + gameLifetime <= now) return invalid;
+      if (!guestIssue && (!bill.generated_at || bill.generated_at * 1000 + gameLifetime <= now)) return invalid;
       const uid = () => Utilities.getUuid().replace(/-/g,'');
-      game = {cashback:true, id:uid().slice(0,12).toUpperCase(), secret:uid(), bill:bill.id, amount:bill.total_cents,
+      const terms = guestIssue ? {guest:true, requestId:body.requestId} :
+        {cashback:true, bill:bill.id, amount:bill.total_cents};
+      game = {...terms, id:uid().slice(0,12).toUpperCase(), secret:uid(),
         created:now, expires:now + gameLifetime, results:[]};
       if (store.getProperty(gamePrefix + game.id)) return {error:'Please retry.'};
       store.setProperty(gamePrefix + game.id, JSON.stringify(game));
     }
     if (!game || (!staff && game.secret !== body.secret)) return invalid;
-    if (staff && game.amount !== bill.total_cents) return {error:'Paid bill amount changed. Check with admin.'};
+    if (game.guest && ['spin','redeem'].includes(body.op)) return {error:'Guest games have no rewards.'};
+    if (staff && !game.guest && game.amount !== bill.total_cents) return {error:'Paid bill amount changed. Check with admin.'};
     if (body.op === 'round' && !game.coupon) {
       if (body.index === game.results.length && gameTypes.includes(body.type) &&
           !game.results.some(r => r.type === body.type) && typeof body.won === 'boolean') {
@@ -195,7 +207,7 @@ function gameRequest_(body) {
         if (game.results.length === gameTypes.length) {
           game.completed = now;
           game.expires = now + gameLifetime;
-          if (!game.cashback) game.coupon = 'C4F-' + Utilities.getUuid().slice(0,8).toUpperCase();
+          if (!game.guest && !game.cashback) game.coupon = 'C4F-' + Utilities.getUuid().slice(0,8).toUpperCase();
         }
         store.setProperty(gamePrefix + game.id, JSON.stringify(game));
       } else if (!(body.index < game.results.length)) return {error:'Round invalid. Reload game.'};
@@ -217,9 +229,9 @@ function gameRequest_(body) {
       store.setProperty(gamePrefix + game.id, JSON.stringify(game));
     }
     return {ok:true, id:game.id, results:game.results, expires:game.expires, coupon:game.coupon,
-      cashback:!!game.cashback, refund:game.refund, amount:game.amount,
+      guest:!!game.guest, cashback:!!game.cashback, refund:game.refund, amount:game.amount,
       percent:game.percent || (game.coupon ? 20 : 0), redeemed:game.redeemed,
       trip:game.cashback ? game.amount >= 70000 : game.amount > 70000,
-      ...(staff ? {billNo:bill.bill_no, paidAt:game.created, secret:game.secret} : {})};
+      ...(staff ? {secret:game.secret, ...(!game.guest ? {billNo:bill.bill_no, paidAt:game.created} : {})} : {})};
   } finally { lock.releaseLock(); }
 }

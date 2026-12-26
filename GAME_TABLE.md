@@ -6,10 +6,14 @@
 2. Save a copy of the current reader. Replace its reader code with the complete contents of `scripts/billing-sheet-reader.gs`. Keep a single doPost and doGet in the project. The file includes the existing history functions.
 3. As the deployment owner, run `installGameCleanup` once, grant the requested permissions and check that the time trigger for `deleteExpiredGames` exists. Game generation requires this trigger.
 4. Choose **Deploy → Manage deployments → Edit → New version → Deploy** for the same web app. Keep the existing URL, execution identity and public access used for the archive. Do not send billing credentials to any other deployment.
-5. Run `bash deploy-cashback.sh --check` and then `bash deploy-cashback.sh --publish` in the parent Call4All folder. This publishes the offer page with its browser and billing changes. Website publishing alone cannot update the Apps Script deployment.
-6. Confirm that bill history still opens. With a real generated and paid food bill, verify the private link, result and coupon in the billing workspace before sharing the offer widely. Avoid sharing test links or private staff credentials.
+5. Open the existing web app URL. Check that `archiveVersion` is 1 and both `guestGames` and `cleanupReady` are true. If cleanup is missing, run `installGameCleanup` as the deployment owner.
+6. Run `bash deploy-guest-game.sh --check` and then `bash deploy-guest-game.sh --publish` in the parent Call4All folder. Website publishing alone cannot update Apps Script.
+7. Confirm that billing history opens. Test a guest link before offering games to customers.
 
 ## Staff workflow
+
+- After an order, choose **Game Table · Bina bill** in the billing navigation and **Create Guest Game Table**. Copy the link or share it on WhatsApp. This creates a five-round game without writing a bill or changing stock. Guest scores are available under **Game results**. There is no coupon, cashback or trip benefit. Each new dialog creates a separate guest session. Retry inside the same dialog if the response is interrupted.
+- For cashback, use the separate **Generate Game Table** button under the generated food bill total. Guest scores do not carry over.
 
 - Open a saved food bill, select **Generate Game Table**, verify the final amount has been paid and tick **Full payment received**. This is manual payment confirmation. The service checks the saved bill, amount and version. It does not check a payment gateway.
 - Generate the link and share it privately with the payer. Repeat generation returns the same game. Anyone with the full link can play. The public Game ID alone cannot open it.
