@@ -39,11 +39,12 @@ function create(b){
   if(section==='first'){
    const names=paragraph(b.customer||'Walk-in customer',119,10),table=paragraph(b.table||'—',33,10);
    const customerHeight=Math.max(names.length,table.length)*4.5;
-   const boxHeight=customerHeight+14+(b.phone?6:0);
+   const boxHeight=customerHeight+20+(b.phone?6:0);
    doc.setFillColor(247,248,245);doc.roundedRect(left,y-4,right-left,boxHeight,2,2,'F');
    muted('BILL TO',left+4,y+2,7);muted('TABLE',right-4,y+2,7,{align:'right'});
    write(names,left+4,y+8,10);write(table,right-4,y+8,10,{align:'right'});
    if(b.phone)muted('Phone: '+b.phone,left+4,y+9+customerHeight,8);
+   muted('KOT No.: '+(b.kot_no||'—'),right-4,y+9+customerHeight,8,{align:'right'});
    y+=boxHeight+5;
   }else{muted(section==='summary'?'Bill summary':'Items continued',left,y,8);y+=8}
   if(section!=='summary'){

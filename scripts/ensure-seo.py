@@ -15,6 +15,7 @@ PAGES = [
     "home-tutor-kukas.html", "manpower-supply-kukas.html", "rooms-flats-kukas.html",
     "contact.html", "gallery.html", "about.html",
     "tiffin-center-kukas.html", "building-materials-jaipur.html", "weekend-treks-jaipur-rajasthan.html",
+    "food-offer.html",
 ]
 for pattern in ("property-prop-*.html", "second-hand-used-*.html"):
     for generated in sorted(ROOT.glob(pattern)):
@@ -27,6 +28,7 @@ if "menu-item.html" not in PAGES:
     PAGES.append("menu-item.html")
 
 OVERRIDES = {
+    "food-offer.html": ("How the ₹1 Food Order Offer Works | Call4Food Kukas", "Win all five games to spin for 20% to 100% cashback on your paid Call4Food bill, leaving at least ₹1 to pay. Get a free weekend trip on bills of ₹700 or more."),
     "index.html": ("Call4All Jaipur | Property, Rentals & Local Services", "Find property, rental cars, rooms, second-hand items and trusted local services in Jaipur. Call or WhatsApp Call4All for quick assistance."),
     "about.html": ("About Call4All | Jaipur Local Service Platform", "Learn how Call4All connects Jaipur customers with local providers for property, rentals, tutors, labour, weddings and other everyday services."),
     "contact.html": ("Contact Call4All Jaipur | Call, WhatsApp or Enquire", "Contact Call4All by phone, WhatsApp, email or enquiry form for property, rentals and local services across Kukas and Jaipur."),
