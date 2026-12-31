@@ -60,7 +60,7 @@ function doPost(e) {
     if ((from && !day.test(from)) || (to && !day.test(to)) || (from && to && from > to)) {
       return billingArchiveResponse_({ok: false, error: 'Invalid archive date range.'});
     }
-    const query = String(body.query || '').trim().toLowerCase();
+    const query = String(body.query || body.q || '').trim().toLowerCase();
     const offset = Number.isSafeInteger(body.offset) && body.offset >= 0 ? body.offset : 0;
     const limit = Number.isSafeInteger(body.limit) && body.limit > 0 ? Math.min(body.limit, 100) : 50;
     const bills = rows.filter(row => row[0] === 'bill').map(row => JSON.parse(row[7]))
@@ -71,14 +71,14 @@ function doPost(e) {
           (!body.kind || bill.kind === body.kind) &&
           (!body.creator || bill.creator_id === body.creator) &&
           (!body.status || body.status === 'issued' || bill.status === body.status) &&
-          (!query || [bill.bill_no, bill.table, bill.customer, bill.creator_name]
+          (!query || [bill.bill_no, bill.table, bill.kot_no, bill.customer, bill.creator_name]
             .some(value => String(value || '').toLowerCase().includes(query)));
       })
       .sort((a, b) => (b.generated_at || b.created_at) - (a.generated_at || a.created_at) ||
         String(b.id).localeCompare(String(a.id)));
     const items = bills.slice(offset, offset + limit).map(bill => ({
       id: bill.id, bill_no: bill.bill_no, kind: bill.kind, status: bill.status,
-      table: bill.table, customer: bill.customer, creator_name: bill.creator_name,
+      table: bill.table, kot_no: bill.kot_no, customer: bill.customer, creator_name: bill.creator_name,
       created_at: bill.created_at, generated_at: bill.generated_at,
       total_cents: bill.total_cents, locked: true, archived: true
     }));

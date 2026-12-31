@@ -119,7 +119,7 @@ function create(config,API){
     const rows=s.bill.filter(b=>!expiredDraft(b)&&(!q.get('kind')||b.kind===q.get('kind'))&&
      (!status||(status==='issued'?['generated','cancelled'].includes(b.status):b.status===status))&&
      (!q.get('creator')||b.creator_id===q.get('creator'))&&b[dateField]>=from&&b[dateField]<to&&
-     (!search||[b.bill_no,b.table,b.customer,b.creator_name].some(v=>String(v||'').toLowerCase().includes(search)))).reverse();
+     (!search||[b.bill_no,b.table,b.kot_no,b.customer,b.creator_name].some(v=>String(v||'').toLowerCase().includes(search)))).reverse();
     const yesterday=dayFormat.format((now()-86400)*1000);
     const includeArchive=archiveUrl&&['generated','cancelled','issued'].includes(status)&&from<cutoff(yesterday);
     const liveIds=new Set(s.bill.map(b=>b.id));
