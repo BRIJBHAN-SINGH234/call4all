@@ -8,7 +8,7 @@
  *   - GitHub API calls:  network-only (sensitive, never cache)
  */
 
-const CACHE_VERSION = 'v48-2026-12-31-kot-history';
+const CACHE_VERSION = 'v49-2026-12-31-kot-save';
 const STATIC_CACHE = 'c4a-static-' + CACHE_VERSION;
 const RUNTIME_CACHE = 'c4a-runtime-' + CACHE_VERSION;
 
@@ -50,7 +50,7 @@ const PRECACHE_URLS = [
   ,'/assets/js/billing-csv.js?v=20261231-kot-history'
   ,'/assets/js/billing-api.js'
   ,'/assets/js/billing-invoice.js?v=20261231-kot-history'
-  ,'/assets/js/billing-workspace.js?v=20261231-kot-history'
+  ,'/assets/js/billing-workspace.js?v=20261231-kot-save'
   ,'/assets/vendor/jspdf-4.2.1.umd.min.js'
   ,'/assets/vendor/invoice-font.js'
   ,'/data/billing-config.json'
