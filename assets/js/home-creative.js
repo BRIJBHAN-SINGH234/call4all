@@ -87,3 +87,50 @@
     initParallax();
   });
 })();
+
+(function initDirectorySearch() {
+  const form = document.getElementById('directorySearch');
+  if (!form) return;
+  const aliases = {
+    'car-rental-kukas': 'taxi cab airport sedan suv किराया गाड़ी कार टैक्सी',
+    'rooms-flats-kukas': 'pg nims 1bhk 2bhk room rent कमरा किराया फ्लैट',
+    'properties': 'house land buy sell lease apartment मकान जमीन',
+    'tiffin-center-kukas': 'meal restaurant menu tiffin thali खाना भोजन',
+    'home-tutor-kukas': 'tuition teacher पढ़ाई ट्यूशन',
+    'construction-labor-kukas': 'labor mistri contractor मजदूर मिस्त्री',
+    'second-hand-items': 'used marketplace furniture पुराना सामान',
+    'call4plumber-jaipur': 'plumber नल',
+    'call4carpenter-jaipur': 'carpenter बढ़ई',
+    'call4painter-jaipur': 'painter पेंटर'
+  };
+  const input = form.querySelector('input');
+  const links = [...document.querySelectorAll('.category-links a')];
+  const help = document.getElementById('searchHelp');
+  function filter() {
+    const query = input.value.trim().toLowerCase();
+    const words = query.split(/\s+/).filter(word => !['in', 'jaipur', 'kukas'].includes(word));
+    let count = 0;
+    for (const link of links) {
+      const slug = link.getAttribute('href').split('.')[0];
+      const keywords = link.textContent.toLowerCase() + ' ' + (aliases[slug] || '');
+      link.hidden = !words.every(word => keywords.includes(word));
+      if (!link.hidden) count++;
+    }
+    help.hidden = !query;
+    document.getElementById('searchStatus').textContent = !query ? '' :
+      count ? count + (count === 1 ? ' category found' : ' categories found') : 'No matching category.';
+  }
+  input.addEventListener('input', filter);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    filter();
+    document.getElementById('categoryTitle').focus({preventScroll: true});
+    document.getElementById('services').scrollIntoView();
+  });
+  help.querySelector('button').onclick = () => {
+    input.value = '';
+    filter();
+    input.focus();
+  };
+  form.hidden = false;
+})();

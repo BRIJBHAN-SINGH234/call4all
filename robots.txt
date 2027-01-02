@@ -2,6 +2,7 @@
 # Public pages and their rendering assets are crawlable. Operational pages and
 # private CSV data are excluded from search crawlers.
 
+# General crawlers can load public catalogue assets.
 User-agent: *
 Allow: /
 Allow: /data/site-config.json
@@ -16,6 +17,9 @@ Allow: /data/food-menu.csv
 Allow: /data/weekend-crew.json
 Allow: /data/weekend-crew-gallery.csv
 Disallow: /data/
+Disallow: /billing-workspace.html
+Disallow: /billing-stock-admin.html
+Disallow: /food-billing.html
 Disallow: /admin.html
 Disallow: /staff.html
 Disallow: /property-admin.html
@@ -30,28 +34,16 @@ Disallow: /home-classic.html
 Allow: /llms.txt
 Allow: /llms-full.txt
 
-# OpenAI search and user-request crawlers may access the public site.
+# AI crawlers can read public pages without indexing raw data files.
 User-agent: OAI-SearchBot
-Allow: /
-Disallow: /data/
-Disallow: /admin.html
-Disallow: /staff.html
-Disallow: /property-admin.html
-Disallow: /manpower-admin.html
-Disallow: /car-rental-admin.html
-Disallow: /second-hand-admin.html
-Disallow: /handmade-admin.html
-
 User-agent: ChatGPT-User
-Allow: /
-Disallow: /data/
-Disallow: /admin.html
-Disallow: /staff.html
-
-# Training access is allowed for public pages only.
+User-agent: PerplexityBot
 User-agent: GPTBot
 Allow: /
 Disallow: /data/
+Disallow: /billing-workspace.html
+Disallow: /billing-stock-admin.html
+Disallow: /food-billing.html
 Disallow: /admin.html
 Disallow: /staff.html
 Disallow: /property-admin.html
@@ -59,5 +51,11 @@ Disallow: /manpower-admin.html
 Disallow: /car-rental-admin.html
 Disallow: /second-hand-admin.html
 Disallow: /handmade-admin.html
+Disallow: /building-materials-admin.html
+Disallow: /weekend-crew-admin.html
+Disallow: /logo-preview.html
+Disallow: /home-classic.html
+Allow: /llms.txt
+Allow: /llms-full.txt
 
 Sitemap: https://call4all.co.in/sitemap.xml

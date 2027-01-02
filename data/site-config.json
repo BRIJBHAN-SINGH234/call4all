@@ -27,7 +27,7 @@
     "address": "India"
   },
   "footer": {
-    "about_text": "Call4All brings essential services together in one trusted marketplace. Explore verified listings, share your requirement and connect with suitable providers across India."
+    "about_text": "Call4All brings essential services together in one trusted marketplace. Browse local listings and contact Call4All to confirm availability in your area."
   },
   "slider": {
     "enabled": true,
@@ -38,7 +38,7 @@
         "enabled": true,
         "icon": "🏠",
         "title": "Property in Jaipur",
-        "subtitle": "Explore verified property for sale, rent and lease",
+        "subtitle": "Explore property for sale, rent and lease",
         "background_url": "assets/uploads/property-1786284906619-indraj_palace.webp",
         "link": "properties.html",
         "order": 1

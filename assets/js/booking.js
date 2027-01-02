@@ -20,8 +20,9 @@ function renderBookingForm(options) {
     `<option value="${s.name}" ${s.name === preselected ? 'selected' : ''}>${s.icon} ${s.name}</option>`
   ).join('');
 
+  const embedded = document.getElementById('bookingFormSlot')?.closest('#book');
   return `
-    <section class="booking-section" id="book">
+    ${embedded ? '' : '<section class="booking-section" id="book">'}
       <div class="booking-card">
         <h2>📋 Find the Right Service</h2>
         <p class="subtitle">Share your requirement or call <a href="tel:" data-call-link><strong data-brand-phone></strong></a> — we will help you connect with a suitable provider.</p>
@@ -72,7 +73,7 @@ function renderBookingForm(options) {
           <div class="form-message" id="bf_msg"></div>
         </form>
       </div>
-    </section>
+    ${embedded ? '' : '</section>'}
   `;
 }
 
@@ -551,6 +552,29 @@ window.CsvAPI = (function () {
 
   async function loadAllPublic(path) {
     path = path || cfg.csvPath;
+    // Keep the latest repository data first. Only use deployed copies for public catalogues.
+    const required = {
+      'data/rental-cars.csv': ['id', 'status', 'brand', 'model', 'image_path'],
+      'data/properties.csv': ['id', 'status', 'approval_status', 'property_type']
+    }[path];
+    if (required) {
+      for (const url of [rawUrlFor(path), path]) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        try {
+          const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
+          if (!response.ok) throw new Error('Catalogue unavailable');
+          const raw = await response.text();
+          const parsed = csvToObjects(raw);
+          if (!required.every(key => parsed.headers.includes(key))) throw new Error('Invalid catalogue');
+          return { ...parsed, raw };
+        } catch (error) {
+          if (url === path) throw error;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+    }
     const file = await getFilePublic(path);
     const parsed = csvToObjects(file.content);
     if (!parsed.headers.length) {

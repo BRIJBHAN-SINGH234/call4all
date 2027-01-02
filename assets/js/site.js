@@ -29,7 +29,7 @@ window.SITE_CONFIG = {
   email: 'info@call4all.co.in',
   website: 'www.call4all.co.in',
   address: 'India',
-  aboutText: 'Call4All brings essential services together in one trusted marketplace. Explore verified listings, share your requirement and connect with suitable providers across India.',
+  aboutText: 'Call4All brings essential services together in one trusted marketplace. Browse local listings and contact Call4All to confirm availability in your area.',
   theme: {
     preset: 'resort',
     primary: '#181818',
@@ -47,7 +47,7 @@ window.SITE_CONFIG = {
     branch: 'main'
   },
   services: [
-    { id: 'property',         name: 'Property Sale & Rent',        icon: '🏠', iconName: 'home',      desc: 'Verified property listings for sale, rent and lease in Jaipur.',     page: 'properties.html',              image: 'assets/uploads/property-1786284906619-indraj_palace.webp' },
+    { id: 'property',         name: 'Property Sale & Rent',        icon: '🏠', iconName: 'home',      desc: 'Property listings for sale, rent and lease in Jaipur.',     page: 'properties.html',              image: 'assets/uploads/property-1786284906619-indraj_palace.webp' },
     { id: 'rental-cars',      name: 'Rental Cars',                 icon: '🚗', iconName: 'car',       desc: 'Comfortable cars for travel, transfers and events.',               page: 'car-rental-kukas.html',       image: 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=900&q=80&auto=format&fit=crop' },
     { id: 'rooms-flats',      name: 'Rooms & Flats',               icon: '🏠', iconName: 'home',      desc: 'Explore rooms, flats, PGs and properties.',                          page: 'rooms-flats-kukas.html',       image: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=900&q=80&auto=format&fit=crop' },
     { id: 'manpower-supply',  name: 'Manpower Supply',             icon: '👷', iconName: 'hard-hat',  desc: 'Workforce solutions for businesses and events.',                    page: 'manpower-supply-kukas.html',   image: 'https://images.unsplash.com/photo-1521791136064-7986c2920216?w=900&q=80&auto=format&fit=crop' },
@@ -58,7 +58,7 @@ window.SITE_CONFIG = {
     { id: 'marriage-services',name: 'Marriage Services',           icon: '💍', iconName: 'ring',      desc: 'Complete wedding planning, decoration & rental items.',              page: 'wedding-services-kukas.html', image: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=900&q=80&auto=format&fit=crop' },
     { id: 'flower-bouquet',   name: 'Hotel Flower Bouquet',        icon: '🌸', iconName: 'flower',    desc: 'Luxury flower decoration & bouquet service.',                        page: 'flower-bouquet-kukas.html',    image: 'https://images.unsplash.com/photo-1561181286-d3fee7d55364?w=900&q=80&auto=format&fit=crop' },
     { id: 'car-decoration',   name: 'Car Decoration',              icon: '🎀', iconName: 'bow',       desc: 'Luxury car decoration for weddings & events.',                       page: 'car-decoration-kukas.html',    image: 'https://images.unsplash.com/photo-1606013519235-f4f8b3ee5ae5?w=900&q=80&auto=format&fit=crop' },
-    { id: 'second-hand',      name: 'Second-Hand Items',           icon: '♻️', iconName: 'shopping-bag', desc: 'Verified used furniture, electronics and more at local prices.',    page: 'second-hand-items.html',       image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=900&q=80&auto=format&fit=crop' },
+    { id: 'second-hand',      name: 'Second-Hand Items',           icon: '♻️', iconName: 'shopping-bag', desc: 'Used furniture, electronics and more at local prices.',    page: 'second-hand-items.html',       image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=900&q=80&auto=format&fit=crop' },
     { id: 'tiffin-center',    name: 'Call4Food',           icon: '🍱', desc: 'Indian, Italian, Chinese, South Indian and fast food in Kukas.',             page: 'tiffin-center-kukas.html', image: 'assets/uploads/call4food-kukas.webp' },
     { id: 'call4plumber',     name: 'Call4Plumber Jaipur',        icon: '🔧', iconName: 'tool', desc: 'Plumbing help for homes, offices and shops across Jaipur.',          page: 'call4plumber-jaipur.html', image: 'https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=900&q=80&auto=format&fit=crop' },
     { id: 'call4carpenter',   name: 'Call4Carpenter Jaipur',      icon: '🪚', iconName: 'tool', desc: 'Lakdi ka kaam, furniture repair and carpentry across Jaipur.',       page: 'call4carpenter-jaipur.html', image: 'https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=900&q=80&auto=format&fit=crop' },
@@ -71,7 +71,7 @@ window.SITE_CONFIG = {
     enabled: true,
     interval_ms: 2000,
     slides: [
-      { id: 'property', enabled: true, icon: '🏠', iconName: 'home', title: 'Property in Jaipur', subtitle: 'Explore verified property for sale, rent and lease', background_url: 'assets/uploads/property-1786284906619-indraj_palace.webp', link: 'properties.html', order: 1 },
+      { id: 'property', enabled: true, icon: '🏠', iconName: 'home', title: 'Property in Jaipur', subtitle: 'Explore property for sale, rent and lease', background_url: 'assets/uploads/property-1786284906619-indraj_palace.webp', link: 'properties.html', order: 1 },
       { id: 'thali', enabled: true, title: 'Call4Food', subtitle: 'Indian, Italian, Chinese, South Indian and fast food', background_url: 'assets/uploads/call4food-kukas.webp', link: 'tiffin-center-kukas.html', image_only: true, order: 2 },
       { id: 'second-hand', enabled: true, icon: '♻️', iconName: 'shopping-bag', title: 'Second-Hand Marketplace', subtitle: 'Approved used furniture, electronics and everyday items', background_url: 'assets/uploads/second-hand-1787819094199-WhatsApp_Image_2026-08-27_at_10.29.42_AM.webp', link: 'second-hand-items.html', order: 3 },
       { id: 'weekend-crew', enabled: true, icon: '🥾', iconName: 'pin', title: 'Weekend Treks & Adventures', subtitle: 'Hidden trails, sunrise hikes and group experiences across Rajasthan', background_url: 'assets/uploads/weekend-crew/weekend-crew-05.jpeg', link: 'weekend-treks-jaipur-rajasthan.html', order: 4 },
@@ -448,7 +448,7 @@ async function renderDynamicPage(slug) {
           <div class="icon">📄</div>
           <h1>Page Not Found</h1>
           <p style="color:#666;">The page you're looking for doesn't exist or has been disabled.</p>
-          <p style="margin-top:30px;"><a href="index.html" class="btn btn-primary">← Go to Home</a></p>
+          <p style="margin-top:30px;"><a href="./" class="btn btn-primary">← Go to Home</a></p>
         </div>
       `;
       return false;
@@ -567,10 +567,10 @@ async function renderAreasServed() {
   cities.forEach(city => {
     const subs = byCity[city];
     if (!subs.length) {
-      chips.push(`<a href="#book" class="area-chip" title="Service available in ${escapeAttr(city)}"><span class="area-pin">${pinIcon}</span><span class="area-city">${city}</span></a>`);
+      chips.push(`<a href="#book" class="area-chip" title="Service available in ${escapeAttr(city)}"><span class="area-pin">${pinIcon}</span><span class="area-city">${escapeHtml(city)}</span></a>`);
     } else {
       subs.forEach(sub => {
-        chips.push(`<a href="#book" class="area-chip" title="Service in ${escapeAttr(sub)}, ${escapeAttr(city)}"><span class="area-pin">${pinIcon}</span><span class="area-city">${city}</span> · ${sub}</a>`);
+        chips.push(`<a href="#book" class="area-chip" title="Service in ${escapeAttr(sub)}, ${escapeAttr(city)}"><span class="area-pin">${pinIcon}</span><span class="area-city">${escapeHtml(city)}</span> · ${escapeHtml(sub)}</a>`);
       });
     }
   });
@@ -624,13 +624,7 @@ function injectStructuredData() {
       addressRegion: 'Rajasthan',
       addressCountry: 'IN'
     },
-    areaServed: areaServed,
-    openingHoursSpecification: {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
-      opens: '00:00',
-      closes: '23:59'
-    }
+    areaServed: areaServed
   };
 
   // Service catalog
@@ -939,7 +933,7 @@ function renderHeader(activePage) {
   const link = (href, label, key) => `<li><a href="${href}" ${activePage === key ? 'class="active"' : ''}>${escapeHtml(label)}</a></li>`;
   const group = (label, items, key) => `<li class="nav-group"><details><summary>${escapeHtml(label)}<span aria-hidden="true">⌄</span></summary><ul>${items.join('')}</ul></details></li>`;
   const serviceItems = [
-    link('index.html#services', 'All Services', 'services'),
+    link('./#services', 'All Services', 'services'),
     link('call4plumber-jaipur.html', 'Call4Plumber', 'call4plumber'),
     link('call4carpenter-jaipur.html', 'Call4Carpenter', 'call4carpenter'),
     link('call4painter-jaipur.html', 'Call4Painter', 'call4painter'),
@@ -969,7 +963,7 @@ function renderHeader(activePage) {
     : `<img src="${assetUrl(cfg.logoUrl || 'assets/uploads/call4all-c4-logo.png')}" alt="${brandName} Logo" style="height:${logoHeight}px">`;
   return `
     <header class="site-header">
-      <a class="logo" href="index.html" aria-label="${brandName} Home">
+      <a class="logo" href="./" aria-label="${brandName} Home">
         ${logoMarkup}
         <span class="brand-text">
           <span class="brand-name">${brandName}</span>
@@ -979,7 +973,7 @@ function renderHeader(activePage) {
       <button class="menu-toggle" aria-label="Toggle menu" onclick="toggleMenu()">☰</button>
       <nav class="site-nav" id="siteNav">
         <ul>
-          <li class="nav-home"><a href="index.html" ${activePage === 'home' ? 'class="active"' : ''}>Home</a></li>
+          <li class="nav-home"><a href="./" ${activePage === 'home' ? 'class="active"' : ''}>Home</a></li>
           ${group('Services', serviceItems, 'services')}
           ${group('Products & Materials', productItems, 'products')}
           ${group('Explore', exploreItems, 'explore')}
@@ -1019,14 +1013,14 @@ function renderFooter() {
         <div class="footer-section no-icon-list">
           <h3>Quick Links</h3>
           <ul class="flat">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="index.html#services">All Services</a></li>
+            <li><a href="./">Home</a></li>
+            <li><a href="./#services">All Services</a></li>
             <li><a href="properties.html">Property Sale &amp; Rent</a></li>
-            <li><a href="index.html#gallery">Gallery</a></li>
+            <li><a href="gallery.html">Gallery</a></li>
             <li><a href="about.html">About Us</a></li>
             <li><a href="contact.html">Contact Us</a></li>
             <li><a href="legal-policies.html">Legal Policies</a></li>
-            <li><a href="index.html#book">Book a Service</a></li>
+            <li><a href="./#book">Book a Service</a></li>
           </ul>
         </div>
         <div class="footer-section no-icon-list">
@@ -1203,7 +1197,7 @@ function renderGlobalThaliAd() {
         <a class="btn btn-whatsapp btn-sm" href="https://wa.me/${window.SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent('Hello Call4Food, I would like to order food.')}" target="_blank" rel="noopener">Order on WhatsApp</a>
       </div>
     </div>`;
-  footer.parentNode.insertBefore(ad, document.getElementById('publicContentGuide') || footer);
+  footer.parentNode.insertBefore(ad, footer);
 }
 
 function paintSiteShellOnce() {
@@ -1246,7 +1240,7 @@ document.addEventListener('DOMContentLoaded', function () {
     return;
   }
   initImageLightbox();
-  renderPublicContentGuide();
+
 
   if (typeof initBookingForm === 'function') initBookingForm();
 
@@ -1263,27 +1257,6 @@ document.addEventListener('DOMContentLoaded', function () {
   // Fetch latest config in background and re-render shell
   fetchAndApplySiteConfig();
 });
-
-function renderPublicContentGuide() {
-  if (document.getElementById('publicContentGuide') || /(?:^|\/)(?:admin|property-admin|manpower-admin|car-rental-admin|second-hand-admin|handmade-admin)\.html$/i.test(location.pathname)) return;
-  const footer = document.querySelector('footer.site-footer');
-  if (!footer) return;
-  const section = document.createElement('section');
-  section.id = 'publicContentGuide';
-  section.className = 'public-content-guide';
-  section.innerHTML = `<div class="content-guide-inner"><span class="section-eyebrow">Call4All guide</span><h2>Find local services, products and verified property information in one place</h2>
-  <p>Call4All is designed for people who want a clear starting point when they need a trusted local service, a useful product, a rental option or property information. Instead of opening many unrelated pages, visitors can explore practical categories, compare the details that matter and contact the right person. Every listing should be read carefully: check the title, price, location, images, measurements and any notes supplied by the provider. For a quick overview, begin with the <a href="index.html">Call4All home page</a>, browse the <a href="index.html#services">complete services directory</a>, or use the <a href="contact.html">contact page</a> when you need help choosing the correct category.</p>
-  <p>Property search works best when you first decide whether you are looking to buy, rent, lease, share or simply compare the market. The <a href="properties.html">property listings page</a> shows currently approved options with their price, dimensions, photos and location details. Use the search box to narrow results by city, state or property name and use the rental filter if you need a room, flat or lease option. Open the individual property page before calling or messaging, because it contains the most complete available description, direct contact actions, directions and other current options. New listings are intentionally displayed first, helping regular visitors see the latest approved inventory immediately.</p>
-  <p>Before arranging a property visit, confirm the expected monthly rent or sale price, security deposit, furnishing, utility charges, availability date and who is authorised to show the place. A map pin is helpful for planning travel, but it should be treated as a location guide; ask the owner or Call4All to confirm the exact meeting point. Compare more than one option through the property cards, read the size information in feet and calculate whether the usable space suits your family, work or storage requirement. Visitors seeking a Kukas-area home can also explore the dedicated <a href="rooms-flats-kukas.html">rooms and flats guide</a> and <a href="flat-rent-kukas-jaipur.html">flat-rent information</a>.</p>
-  <p>For everyday requirements, the platform also connects visitors with practical local services. You can explore <a href="car-rental-kukas.html">car rental</a> for travel, <a href="home-tutor-kukas.html">home tutor options</a> for learning support, <a href="tiffin-center-kukas.html">the Call4Food menu</a> for meals and snacks and <a href="manpower-supply-kukas.html">manpower supply</a> for staffing needs. Read the service page before booking so that you understand the local area served, what is normally included and the best way to request a quote. For larger events, the <a href="wedding-services-kukas.html">wedding services</a> and <a href="car-decoration-kukas.html">car decoration</a> pages provide additional starting points.</p>
-  <p>Shopping pages are meant to make discovery easier without hiding the key basics. The <a href="second-hand-items.html">second-hand marketplace</a> is useful when value and availability are more important than buying new and lets you compare available used products. Read the condition, product images, pricing and seller information before making a decision. Ask sensible questions about pickup, delivery, payment, size, colour, return expectations and current stock. Each product detail page also includes links back to its category so you can compare alternatives rather than making a decision from a single image or a short description.</p>
-  <p>Good decisions come from complete information, not only the lowest advertised price. Whether you are selecting a flat, renting a vehicle or buying an item, make a short checklist and keep it with you while you compare options. Include budget, location, timing, required features, condition and contact preference. If you need a quotation, describe your requirement clearly and mention the page or listing you are asking about. This reduces confusion and helps providers respond with useful details. The <a href="about.html">About Call4All page</a> explains the platform's local focus, and the <a href="gallery.html">gallery</a> gives another way to discover available work and services.</p>
-  <p>For properties, safety and verification matter especially. Do not send a token amount or personal documents solely because of an online message. Visit when possible, verify the person showing the property, review ownership or authority documents where relevant, and keep receipts for any legitimate payment. Renters should clarify maintenance responsibility, meter readings, notice period and what happens to the deposit. Buyers should seek independent legal and technical advice appropriate to the transaction. Call4All provides listing discovery and communication tools; the final commercial decision remains between the visitor and the relevant owner, seller or service provider.</p>
-  <p>Use the navigation links on every page to move naturally between categories. A visitor might start with a property search, then check <a href="car-rental-kukas-jaipur.html">Jaipur car rental</a> for a site visit, or explore <a href="construction-labor-kukas.html">construction labour</a> after comparing a plot. This internal navigation is deliberate: it gives you multiple relevant paths instead of forcing a return to a search engine. If a page does not answer your question, open a related listing, compare the latest entries or send a concise enquiry through WhatsApp or the contact form with your budget, preferred area and timeframe.</p>
-  <p>Information on listings can change as a property is rented, a product is sold or a provider updates availability. For that reason, revisit the relevant catalogue page before you make travel plans. The newest approved property is always positioned at the top of the listing results, and the property map appears after the listings so comparison comes before route planning. This structure is especially useful on mobile: first scan the cards, open the few that match your needs, and only then use the map for shortlisted options. You can return to the <a href="properties.html">latest property list</a> at any time.</p>
-  <p>Call4All welcomes careful, informed enquiries. Give enough detail for a useful response, be respectful of the provider's time and avoid sharing sensitive financial details in an open message. If you are a local business or property owner, accurate photos, a clear description and current contact details help visitors decide faster. Explore the <a href="index.html#book">booking section</a> to submit a service enquiry, visit <a href="contact.html">Contact Us</a> for direct assistance, or return to the <a href="index.html">home page</a> to discover another category. These links remain available throughout the site so every visitor has more than one useful next step.</p></div>`;
-  footer.parentNode.insertBefore(section, footer);
-}
 
 // Paint shell as early as possible (script is at end of <body>) to cut CLS
 if (document.body) {
@@ -1407,8 +1380,14 @@ async function renderGallerySection() {
 
   let rows = [];
   try {
-    const res = await fetch(url, { cache: 'no-store' });
-    if (!res.ok) throw new Error('Gallery CSV not found');
+    let res;
+    try {
+      res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error('Gallery CSV not found');
+    } catch {
+      res = await fetch('data/gallery.csv');
+      if (!res.ok) throw new Error('Gallery CSV not found');
+    }
     const text = await res.text();
     rows = parseGalleryCsv(text);
   } catch (e) {

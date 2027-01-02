@@ -61,7 +61,17 @@
   async function mapPage(){
     const el=document.getElementById('propertyMap');if(!el)return;
     let thaliMount=document.getElementById('propertyThaliAd');if(!thaliMount){thaliMount=document.createElement('div');thaliMount.id='propertyThaliAd';document.querySelector('.property-list-section')?.before(thaliMount)}thaliMount.innerHTML=thaliAd();
-    const list=await load(),markers=[];
+    const markers=[];
+    let list;
+    try {
+      list = await load({throwOnError:true});
+    } catch {
+      el.hidden = true;
+      document.getElementById('propertyCount').textContent = 'Property listings unavailable';
+      document.getElementById('propertyListGrid').innerHTML =
+        '<p>Could not load listings. <a href="properties.html">Retry</a> or <a href="tel:+917737353588">call for availability</a>.</p>';
+      return;
+    }
     if(!window.L)el.hidden=true;
     const map=window.L ? L.map(el,{minZoom:4,maxZoom:19,maxBoundsViscosity:.8,worldCopyJump:false}) : null;
     if(map){

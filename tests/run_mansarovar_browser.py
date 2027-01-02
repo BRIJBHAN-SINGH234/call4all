@@ -29,7 +29,7 @@ hub = hub.replace('href="assets/', f'href="{ROOT.as_uri()}/assets/').replace('sr
 check(hub, '''
   verify(document.querySelectorAll('header.site-header').length===1);
   verify(document.querySelectorAll('footer.site-footer').length===1);
-  verify(document.querySelector('.site-nav a').getAttribute('href')==='index.html');
+  verify(document.querySelector('.site-nav a').getAttribute('href')==='./');
   document.body.style.width='360px';
   verify(document.querySelector('main').scrollWidth<=360);
   verify(document.querySelector('.button').getAttribute('href')==='properties.html');

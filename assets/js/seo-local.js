@@ -59,10 +59,10 @@
         ['Self-drive car', 'On request', 'Valid licence + deposit']
       ],
       benefits: [
-        ['Verified drivers', 'Background-checked, licence-verified drivers who know Kukas–Jaipur routes.'],
-        ['Same-day booking', 'Cars stationed near Kukas NH-48 — fast pickup even on short notice.'],
+        ['Driver details', 'Confirm driver name and vehicle number before pickup.'],
+        ['Pickup time', 'Share the pickup gate and check availability for your time slot.'],
         ['Transparent pricing', 'Upfront quotes — no hidden night charges or surprise add-ons.'],
-        ['24/7 support', 'Call or WhatsApp any time for airport, wedding or emergency trips.']
+        ['Trip enquiries', 'Call or WhatsApp for airport, wedding or emergency trips.']
       ],
       localSections: [
         {
@@ -92,9 +92,9 @@
         ['Brokerage', 'Disclosed upfront', 'No Call4All platform fee']
       ],
       benefits: [
-        ['Verified owners', 'Direct contact with property owners — photos and rent details before visit.'],
+        ['Owner details', 'Direct contact with property owners — photos and rent details before visit.'],
         ['Kukas specialist', 'Rooms for marble-factory workers, resort staff and families on NH-48.'],
-        ['Fast matching', '3–5 best options shared within 24 hours; same-day visits in Kukas.'],
+        ['Site visits', 'Request a visit time before travelling.'],
         ['All types', '1RK, 1BHK, 2BHK, 3BHK, PG, bachelor rooms and commercial units.']
       ],
       localSections: [
@@ -128,7 +128,7 @@
         ['Skilled teams', 'Experienced mistri, painters, plumbers and electricians.'],
         ['Project-ready', 'Thekedar supervision for villas, factories and resort work in Kukas.'],
         ['Flexible hire', 'Daily wage, weekly teams or full-project contracts.'],
-        ['Verified workers', 'Identity-checked labour — reliable attendance.']
+        ['Worker details', 'Ask about trade experience and references.']
       ],
       localSections: [
         {
@@ -184,14 +184,14 @@
       ],
       benefits: [
         ['Industry experience', 'Staff for marble factories, resorts, hotels and warehouses in Kukas.'],
-        ['Rapid deployment', 'Teams mobilised within 24–48 hours for urgent requirements.'],
+        ['Rapid deployment', 'Share the start date, headcount and shift timings for a quote.'],
         ['Skilled & unskilled', 'From general helpers to trained machine operators.'],
         ['Event-ready', 'Waiters, ushers, housekeeping for Kukas resort weddings.']
       ],
       localSections: [
         {
           title: 'Manpower for Kukas Marble Factories',
-          body: 'Marble and granite units in Kukas need <strong>skilled cutters, polishers and unskilled helpers</strong> on daily or monthly contracts. Call4All maintains a pool of verified workers for factory owners.'
+          body: 'Marble and granite units in Kukas need <strong>skilled cutters, polishers and unskilled helpers</strong> on daily or monthly contracts. Ask about shift availability and experience with the required equipment.'
         },
         {
           title: 'Resort & Hotel Staff in Kukas',
@@ -215,7 +215,7 @@
         ['Kukas resort expertise', 'We know every major wedding venue on NH-48.'],
         ['Single point contact', 'Decoration, catering, cars, flowers — one Call4All coordinator.'],
         ['Budget flexibility', 'Intimate gatherings to 500+ guest destination weddings.'],
-        ['Trusted vendors', 'Verified caterers, photographers and decorators.']
+        ['Trusted vendors', 'Compare caterers, photographers and decorators.']
       ],
       localSections: [
         {
@@ -233,7 +233,7 @@
       service: 'Flower Bouquet & Decoration',
       focus: 'Fresh flowers, bouquets and hotel room decoration in Kukas and Jaipur',
       pricing: [
-        ['Rose bouquet (standard)', '₹500 – ₹1,500', 'Same-day Kukas delivery'],
+        ['Rose bouquet (standard)', '₹500 – ₹1,500', 'Check delivery time'],
         ['Premium mixed bouquet', '₹1,500 – ₹4,000', 'Occasions & gifting'],
         ['Hotel room decoration', '₹2,000 – ₹8,000', 'Anniversary / proposal'],
         ['Event centerpiece (per table)', '₹300 – ₹1,200', 'Corporate & wedding'],
@@ -241,7 +241,7 @@
         ['Daily hotel lobby arrangement', 'Monthly contract', 'Resorts in Kukas']
       ],
       benefits: [
-        ['Same-day delivery', 'Fresh flowers delivered in Kukas and Jaipur on short notice.'],
+        ['Delivery slots', 'Ask about delivery times for your address in Kukas or Jaipur.'],
         ['Resort experience', 'Regular supply for Kukas hotels and wedding venues.'],
         ['Custom designs', 'Colour-themed bouquets for weddings and corporate events.'],
         ['Fresh guarantee', 'Seasonal blooms — roses, lilies, orchids and marigold.']
@@ -273,7 +273,7 @@
         ['Resort-ready', 'Decorators reach any Kukas NH-48 wedding venue on time.'],
         ['Fresh flowers', 'Rose, marigold and orchid themes — not cheap plastic.'],
         ['Car + decor combo', 'Book decorated wedding car and rental together.'],
-        ['Last-minute OK', 'Same-day decoration for most car categories.']
+        ['Timing', 'Confirm the vehicle type and decoration time before booking.']
       ],
       localSections: [
         {
@@ -478,12 +478,6 @@
           '@type': 'GeoCoordinates',
           latitude: KUKAS.lat,
           longitude: KUKAS.lng
-        },
-        openingHoursSpecification: {
-          '@type': 'OpeningHoursSpecification',
-          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-          opens: '00:00',
-          closes: '23:59'
         }
       },
       areaServed: [

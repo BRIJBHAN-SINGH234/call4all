@@ -1,0 +1,75 @@
+.discovery {
+  background: #112943;
+  color: #fff9ec;
+  text-align: center;
+  padding: clamp(32px,5vw,72px) 16px;
+}
+.discovery > div { max-width: 800px; margin: auto }
+.discovery p { color: #ead095; letter-spacing: .16em; font: 700 12px/1.5 system-ui }
+.discovery h1 {
+  color: inherit;
+  margin: 16px 0 28px;
+  font: 750 clamp(29px,5vw,60px)/1.08 system-ui;
+  letter-spacing: -.045em;
+}
+.discovery form:not([hidden]) {
+  display: flex;
+  padding: 5px;
+  border-radius: 14px;
+  background: #fff;
+  max-width: 640px;
+  margin: auto;
+}
+.discovery input { flex: 1; min-width: 0; padding: 0 12px; border: none; font-size: 16px; border-radius: 10px }
+.discovery button {
+  background: #ead095;
+  color: #112943;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 22px;
+  font: 700 16px system-ui;
+  cursor: pointer;
+}
+.discovery nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 24px; margin-top: 16px }
+.discovery a { color: inherit; padding: 11px 0; font-weight: 600 }
+.discovery a:hover { color: #ead095 }
+.discovery a, .location-links a, #searchHelp a { text-decoration: underline; text-underline-offset: 5px }
+#services { scroll-margin-top: 90px }
+#categoryTitle { font: 750 clamp(24px,3vw,34px)/1.2 system-ui; color: #112943; letter-spacing: -.035em }
+.category-links { margin-top: 20px }
+.category-links a[hidden] { display: none }
+.location-links { margin-bottom: 24px }
+#searchHelp button { background: none; border: none; color: inherit; text-decoration: underline; min-height: 44px; cursor: pointer; font: inherit }
+.home-creative .discovery p { color: #ead095 }
+.home-creative .game-offer p,
+.home-creative .game-offer h2,
+.home-creative .home-promo h2,
+.home-creative .lm-kukas-inner h2,
+.home-creative .lm-kukas-inner p,
+.home-creative .cta-strip p { color: #fff }
+@media (max-width: 420px) {
+  .discovery h1 { font-size: 7.3vw }
+  .discovery button { padding-inline: 14px }
+  .discovery input { padding-inline: 8px }
+}
+@media (max-width: 640px) {
+  .home-creative { padding-bottom: calc(64px + env(safe-area-inset-bottom)) }
+  .home-creative .floating-buttons {
+    inset: auto 0 0;
+    flex-direction: row;
+    gap: 8px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    background: #fff;
+    border-top: 1px solid #dedfd9;
+  }
+  .home-creative .float-btn { height: 46px; width: 46px; border-radius: 12px }
+  .home-creative a.float-btn { flex: 1; gap: 8px; font: 650 15px system-ui; transform: none }
+  .home-creative a.float-btn::after {
+    position: static;
+    width: auto; height: auto; background: none; opacity: 1;
+    animation: none;
+    border: none;
+    content: 'Call';
+  }
+  .home-creative a.whatsapp::after { content: 'WhatsApp' }
+}

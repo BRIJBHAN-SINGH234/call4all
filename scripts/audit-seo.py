@@ -5,6 +5,7 @@ from html import unescape
 import re
 import json
 import csv
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
 SITEMAP = (ROOT / "sitemap.xml").read_text()
@@ -23,7 +24,15 @@ required = [
     "twitter:image:alt",
 ]
 errors = []
+locations = {loc.text for loc in ET.fromstring(SITEMAP).findall("{*}url/{*}loc")}
+for guide in ("llms.txt", "llms-full.txt"):
+    for url in re.findall(r"https://call4all\.co\.in/[^\s)]*", (ROOT / guide).read_text()):
+        if url.endswith(".html") and url not in locations:
+            errors.append(f"{guide}: page absent from sitemap {url}")
+if "https://call4all.co.in/" not in locations or "https://call4all.co.in/index.html" in locations:
+    errors.append("Sitemap must use only the root URL for the homepage")
 titles = {}
+descriptions = {}
 canonicals = {}
 for filename in files:
     source = (ROOT / filename).read_text()
@@ -59,6 +68,11 @@ for filename in files:
         errors.append(f"{filename}: title length {len(title)} (expected 20-65)")
     if not 70 <= len(description) <= 165:
         errors.append(f"{filename}: description length {len(description)} (expected 70-165)")
+    if description in descriptions:
+        errors.append(f"{filename}: duplicate description also used by {descriptions[description]}")
+    descriptions[description] = filename
+    if filename not in INDEXABLE_DYNAMIC_TEMPLATES and canonical not in locations:
+        errors.append(f"{filename}: canonical missing from sitemap {canonical}")
     if title in titles:
         errors.append(f"{filename}: duplicate title also used by {titles[title]}")
     titles[title] = filename

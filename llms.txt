@@ -1,70 +1,31 @@
-# Call4All — Jaipur's Trusted Service Aggregator
+# Call4All Jaipur
 
-Last updated: 2026-12-20
+> Call4All helps people enquire about local services, properties and marketplace listings in Jaipur, Rajasthan, including Kukas. Call4Food is the food menu on Call4All.
 
-> Call4All is a one-stop service aggregator based in Jaipur, Rajasthan (India)
-> that connects customers to verified local providers for rental cars, rooms &
-> flats, construction labor, home tutors, manpower supply, marriage services,
-> hotel flower bouquets and car decoration. One call (or one form) for every
-> need — customers don't have to search, negotiate or coordinate themselves.
+Call or WhatsApp +91 7737353588. Email call4all.info@gmail.com.
+Confirm the locality, date, availability and final price before booking. Listing photos and guide prices alone do not confirm availability.
 
-Call4All is **not** a service provider directly — it is a trusted intermediary
-("bicholiya") that aggregates verified local vendors and handles the
-coordination, follow-up and quality control on behalf of the customer.
+## Directory
+- [Home and category search](https://call4all.co.in/)
+- [Kukas services](https://call4all.co.in/kukas.html)
+- [Property listings](https://call4all.co.in/properties.html)
+- [Rooms and flats in Kukas](https://call4all.co.in/rooms-flats-kukas.html)
+- [Mansarovar rental guides](https://call4all.co.in/rooms-flats-mansarovar-jaipur.html)
+- [Rental cars](https://call4all.co.in/car-rental-kukas.html)
+- [Home tutors](https://call4all.co.in/home-tutor-kukas.html)
+- [Construction labour and contractors](https://call4all.co.in/construction-labor-kukas.html)
+- [Manpower supply](https://call4all.co.in/manpower-supply-kukas.html)
+- [Building materials](https://call4all.co.in/building-materials-jaipur.html)
+- [Jaipur repair services by area](https://call4all.co.in/jaipur-repair-areas.html)
+- [Call4Food menu](https://call4all.co.in/tiffin-center-kukas.html)
+- [Second-hand items](https://call4all.co.in/second-hand-items.html)
+- [Wedding services](https://call4all.co.in/wedding-services-kukas.html)
+- [Flower bouquets](https://call4all.co.in/flower-bouquet-kukas.html)
+- [Car decoration](https://call4all.co.in/car-decoration-kukas.html)
+- [Weekend Crew trips](https://call4all.co.in/weekend-treks-jaipur-rajasthan.html)
 
-**Business name:** Call4All
-**Location:** Jaipur, Rajasthan, India (currently serving Jaipur including Kukas; expanding)
-**Phone (24/7):** +91 7737353588
-**WhatsApp:** +91 7737353588
-**Email:** call4all.info@gmail.com
-**Website:** https://call4all.co.in/
-**Hours:** Open 24/7 (round-the-clock support, same-day bookings whenever possible)
-**Pricing:** No platform fee for customers. Pay the verified provider directly. Market-rate transparent pricing.
-
-## Mansarovar, Jaipur rental guides
-
-- [Rooms and flats by colony, sector and landmark](https://call4all.co.in/rooms-flats-mansarovar-jaipur.html) covers Mansarovar, Jaipur. These are search guides. Sample layouts do not depict listed homes.
-- [All properties](https://call4all.co.in/properties.html) lists sales and rentals together. Verify the address, price period and availability before suggesting a specific home.
-
-## Services in Kukas, Jaipur (dedicated pages)
-
-- [All Services in Kukas — Locality Hub](https://call4all.co.in/kukas.html): Master Kukas page covering every service we offer in Kukas, Jaipur (NH-48 belt). Use this for any broad "in Kukas" query.
-- [Car Rental in Kukas, Jaipur](https://call4all.co.in/car-rental-kukas.html): Sedan, SUV, luxury cars and tempo travellers on rent in Kukas for weddings in Kukas resorts, outstation trips, airport pick-drop to Jaipur Airport (Sanganer, ~35-40 km) and local travel. Same-day bookings.
-- [Rooms &amp; Flats for Rent in Kukas](https://call4all.co.in/rooms-flats-kukas.html): 1BHK, 2BHK, 3BHK flats, individual rooms, PG, bachelor accommodations near NH-48, marble factories and Kukas resorts.
-- [Room Rent in Kukas Jaipur](https://call4all.co.in/room-rent-kukas-jaipur.html): Single room, shared room, PG and bachelor room rent in Kukas (PIN 302028).
-- [Flat Rent in Kukas Jaipur](https://call4all.co.in/flat-rent-kukas-jaipur.html): 1BHK, 2BHK, 3BHK flats for rent in Kukas for families and staff.
-- [Wedding Services in Kukas Resorts](https://call4all.co.in/wedding-services-kukas.html): End-to-end destination wedding planner for Kukas resorts — venue, mandap, decoration, catering, photography, DJ, dulha-dulhan car, baraat.
-- [Home Tutor in Kukas](https://call4all.co.in/home-tutor-kukas.html): Qualified verified home tutors in Kukas for Class 1-12, CBSE, RBSE, ICSE, NEET, JEE. Free demo class.
-- [Construction Labor in Kukas](https://call4all.co.in/construction-labor-kukas.html): Mistri, mazdoor, thekedar, plumber, electrician, painter, tile-layer in Kukas. Daily, weekly or contract.
-- [Building Materials in Jaipur](https://call4all.co.in/building-materials-jaipur.html): Live database prices for active 10 mm and 20 mm rodi, M-Sand, P-Sand and other construction materials supplied in Kukas and Jaipur.
-- [Weekend Treks and Adventures in Rajasthan](https://call4all.co.in/weekend-treks-jaipur-rajasthan.html): Weekend Crew organizes sunrise hikes, nature walks, fort and hilltop explorations, offbeat trails, group tours and corporate outdoor experiences from Jaipur across Rajasthan.
-- [Manpower Supply in Kukas](https://call4all.co.in/manpower-supply-kukas.html): Skilled and unskilled workers for Kukas marble factories, NH-48 resorts, hotels, weddings, events, warehouses.
-- [Flower Bouquet &amp; Decoration in Kukas](https://call4all.co.in/flower-bouquet-kukas.html): Same-day fresh-flower delivery in Kukas, hotel-room decoration in Kukas resorts (anniversary, honeymoon, birthday surprises).
-- [Wedding Car Decoration in Kukas](https://call4all.co.in/car-decoration-kukas.html): On-site fresh-flower wedding car decoration in Kukas resorts — dulha, dulhan, baraat car.
-- [Second-Hand Items in Jaipur](https://call4all.co.in/second-hand-items.html): Approved used furniture, electronics, appliances and other local items with photos, condition, price and item-specific WhatsApp booking.
-
-## Frequently Asked Questions
-
-- **Where can I rent a car in Jaipur on short notice?** Call4All can arrange sedan, SUV or luxury rental cars in Jaipur (including Kukas) the same day for weddings, outstation or local travel. Call +91 7737353588.
-- **How can I rent a car in Kukas, Jaipur (car rent in Kukas)?** Call Call4All at +91 7737353588 or visit https://call4all.co.in/car-rental-kukas.html. Verified drivers based around Kukas (NH-48) supply sedans, SUVs, luxury cars and tempo travellers — same-day booking, transparent pricing, wedding, outstation, airport and local travel covered.
-- **What is the taxi fare from Kukas to Jaipur Airport?** Kukas to Jaipur International Airport (Sanganer) is ~35-40 km. Sedan one-way ~₹900-1,200, SUV ~₹1,300-1,800. 24/7 pickup.
-- **Do you provide wedding cars in Kukas resorts?** Yes — decorated dulha, dulhan and baraat cars (BMW, Audi, Mercedes, Fortuner, Innova Crysta) for destination weddings in Kukas resorts, even on short notice.
-- **How do I find a verified home tutor in Jaipur?** Submit a request on call4all.co.in or call +91 7737353588. Call4All connects you to qualified, background-checked home tutors for any class or subject in Jaipur.
-- **Who provides construction labor (mistri, thekedar) in Jaipur?** Call4All supplies verified mistri, mazdoor and thekedar in Jaipur on daily, weekly or contract basis for building, renovation, plaster, tile and painting work.
-- **Best service for wedding car decoration in Jaipur?** Call4All offers luxury wedding car decoration in Jaipur with fresh flowers, ribbons and themed styling — dulha car, dulhan car or baraat car.
-- **Is there a one-stop service for weddings in Jaipur?** Yes — Call4All coordinates venue, decoration, catering, photography, mandap, tent and rentals from a single point of contact.
-- **How can I find rooms or flats for rent quickly in Jaipur?** Use Call4All to access verified 1BHK, 2BHK, 3BHK flats, PGs and rooms across Jaipur with quick possession.
-- **What is the cheapest way to hire manpower in Jaipur?** Call4All supplies skilled and unskilled manpower in Jaipur at market rates on daily, weekly or contract basis — no middleman markup.
-- **Does Call4All charge customers any fee?** No, customers don't pay any platform fee. You pay the verified provider directly at market rates.
-
-## Important Pages
-
-- [Home](https://call4all.co.in/): Overview of all services, instant booking form, areas served.
-- [About Call4All](https://call4all.co.in/about.html): Company story, mission and why Call4All exists.
-- [Contact](https://call4all.co.in/contact.html): Phone, WhatsApp, email and request form.
-- [Gallery](https://call4all.co.in/gallery.html): Real photos of past service work across all categories.
-
-## Optional
-
+## Contact and references
+- [About Call4All](https://call4all.co.in/about.html)
+- [Contact and enquiry form](https://call4all.co.in/contact.html)
+- [Detailed service guide](https://call4all.co.in/llms-full.txt)
 - [Sitemap](https://call4all.co.in/sitemap.xml)
-- [Full LLM context (extended)](https://call4all.co.in/llms-full.txt)
